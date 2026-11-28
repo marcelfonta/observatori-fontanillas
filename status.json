@@ -1,45 +1,45 @@
 {
   "schema": 1,
   "version": "0.2.0",
-  "generatedAt": "2026-11-27T18:15:31.267Z",
+  "generatedAt": "2026-11-28T16:56:15.114Z",
   "station": "ISANTC198",
   "mode": "shadow",
   "productionEnabled": false,
   "status": "collecting",
-  "latestCaptureAt": "2026-11-27T18:15:29.451Z",
-  "captureCount": 107,
-  "eligibleObservedDays": 61,
+  "latestCaptureAt": "2026-11-28T16:56:13.442Z",
+  "captureCount": 108,
+  "eligibleObservedDays": 62,
   "pairedDays": 25,
   "evaluatedDays": 0,
   "trainingAvailableDays": 25,
-  "targetDate": "2026-11-28",
+  "targetDate": "2026-11-29",
   "forecast": [
     {
       "model": "best_match",
-      "date": "2026-11-28",
-      "max": 14.4,
-      "min": 3.7,
+      "date": "2026-11-29",
+      "max": 14.2,
+      "min": 5.6,
       "complete": true
     },
     {
       "model": "ecmwf_ifs025",
-      "date": "2026-11-28",
-      "max": 14.5,
-      "min": 7.4,
+      "date": "2026-11-29",
+      "max": 14.9,
+      "min": 5.7,
       "complete": true
     },
     {
       "model": "icon_eu",
-      "date": "2026-11-28",
-      "max": 13.7,
-      "min": 5,
+      "date": "2026-11-29",
+      "max": 13.6,
+      "min": 6.1,
       "complete": true
     },
     {
       "model": "meteofrance_arome_france",
-      "date": "2026-11-28",
+      "date": "2026-11-29",
       "max": 14,
-      "min": 3.3,
+      "min": 5.1,
       "complete": true
     }
   ],
@@ -287,16 +287,16 @@
   "codeRevision": "846f2404160e22fff03e4eb173a91d71526dc104",
   "diagnostics": {
     "schema": 1,
-    "asOf": "2026-11-27T18:15:31.267Z",
+    "asOf": "2026-11-28T16:56:15.114Z",
     "execution": {
       "event": "schedule",
-      "runId": "46048062237"
+      "runId": "46167768110"
     },
     "firstCaptureAt": "2026-09-20T12:12:22.031Z",
     "budget": {
-      "captureCount": 107,
+      "captureCount": 108,
       "captureLimit": 180,
-      "bytes": 39842750,
+      "bytes": 40281063,
       "byteLimit": 104857600,
       "reviewNeeded": false
     },
@@ -308,20 +308,10 @@
       "exploratoryRequired": 14
     },
     "quality": {
-      "daysSeen": 70,
-      "accepted": 61,
+      "daysSeen": 71,
+      "accepted": 62,
       "rejected": 9,
       "recent": [
-        {
-          "date": "2026-11-13",
-          "availableAt": "2026-11-15T15:37:39.464Z",
-          "eligible": true,
-          "coverage": 0.941,
-          "samples": 288,
-          "expectedSamples": 288,
-          "maxGapMinutes": 7.6,
-          "reasons": []
-        },
         {
           "date": "2026-11-14",
           "availableAt": "2026-11-16T18:27:23.584Z",
@@ -444,12 +434,22 @@
         },
         {
           "date": "2026-11-26",
-          "availableAt": "2026-11-27T18:15:29.434Z",
+          "availableAt": "2026-11-28T16:56:13.339Z",
           "eligible": true,
           "coverage": 0.948,
           "samples": 289,
           "expectedSamples": 288,
           "maxGapMinutes": 6.583,
+          "reasons": []
+        },
+        {
+          "date": "2026-11-27",
+          "availableAt": "2026-11-28T16:56:13.339Z",
+          "eligible": true,
+          "coverage": 0.946,
+          "samples": 288,
+          "expectedSamples": 288,
+          "maxGapMinutes": 5.667,
           "reasons": []
         }
       ]
@@ -458,45 +458,39 @@
       {
         "model": "best_match",
         "state": "available",
-        "receivedAt": "2026-11-27T18:15:27.551Z",
+        "receivedAt": "2026-11-28T16:56:12.178Z",
         "modelRunAt": null,
         "runIdentity": "not-provided-by-forecast-api"
       },
       {
         "model": "ecmwf_ifs025",
         "state": "available",
-        "receivedAt": "2026-11-27T18:15:27.572Z",
+        "receivedAt": "2026-11-28T16:56:12.218Z",
         "modelRunAt": null,
         "runIdentity": "not-provided-by-forecast-api"
       },
       {
         "model": "icon_eu",
         "state": "available",
-        "receivedAt": "2026-11-27T18:15:27.592Z",
+        "receivedAt": "2026-11-28T16:56:12.257Z",
         "modelRunAt": null,
         "runIdentity": "not-provided-by-forecast-api"
       },
       {
         "model": "meteofrance_arome_france",
         "state": "available",
-        "receivedAt": "2026-11-27T18:15:27.611Z",
+        "receivedAt": "2026-11-28T16:56:12.295Z",
         "modelRunAt": null,
         "runIdentity": "not-provided-by-forecast-api"
       },
       {
         "model": "observations",
         "state": "available",
-        "receivedAt": "2026-11-27T18:15:29.434Z",
+        "receivedAt": "2026-11-28T16:56:13.339Z",
         "modelRunAt": null
       }
     ],
     "recentCaptures": [
-      {
-        "id": "2026-11-18-am",
-        "capturedAt": "2026-11-18T02:24:28.490Z",
-        "issueState": "outside-current-policy",
-        "failureCount": 3
-      },
       {
         "id": "2026-11-19-am",
         "capturedAt": "2026-11-19T01:51:24.374Z",
@@ -573,6 +567,12 @@
         "id": "2026-11-27-pm",
         "capturedAt": "2026-11-27T18:15:29.451Z",
         "issueState": "outside-current-policy",
+        "failureCount": 0
+      },
+      {
+        "id": "2026-11-28-am",
+        "capturedAt": "2026-11-28T16:56:13.442Z",
+        "issueState": "eligible-issue",
         "failureCount": 0
       }
     ],
