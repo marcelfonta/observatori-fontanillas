@@ -123,6 +123,8 @@ function routeRewriter(meta){
 export async function onRequest(context){
   const accepts=context.request.headers.get('Accept')||'';
   const url=new URL(context.request.url);
+  // The standalone Pages project owns its own static routes and metadata.
+  if (url.hostname==='visor.fontanillas.cat' || /(?:^|\.)visor-fontanillas\.pages\.dev$/.test(url.hostname)) return context.next();
   if((context.request.method==='GET'||context.request.method==='HEAD')&&/^(?:\/src\/|\/js\/|\/modules\/|\/css\/|\/(?:service-worker|OneSignalSDKWorker)\.js$)/.test(url.pathname)){
     const response=await context.next();
     if(!response.ok)return response;

@@ -128,3 +128,23 @@ body[data-mode=radar] :is(.model-choice,.variable,.synoptic-tools){display:none}
 @media(max-width:750px){#product-options{grid-column:1/-1}#product-options label:not([hidden]){display:flex;align-items:center}}
 #footprint-key:not([hidden]){display:block;max-width:190px}
 #footprint-key span{display:inline-block;margin:2px 4px;border-bottom:3px solid var(--line)}
+.skip-time:not(:focus){position:absolute;clip-path:inset(100%)}.skip-time:focus{position:fixed;z-index:2000;background:#10291f;padding:10px}
+#panel-toggle{display:none}.place-tools summary{cursor:pointer}.place-tools form,.place-tools[open]{display:grid;gap:6px}.place-tools input{width:100%;padding:6px;font:inherit}
+#time-ticks:not([hidden]){display:flex;justify-content:space-between;font-size:10px;color:#c3d5c8}
+#overlay-source,#renew{position:absolute;z-index:500;right:8px;bottom:68px;background:#10291fee;color:white;padding:4px 6px;border-radius:4px;font-size:11px}#renew{bottom:100px}
+#timing-key:not([hidden]),#radar-key:not([hidden]){display:block;max-width:215px}
+.sample.timing-state span{opacity:1;background:#f5f7efde;border:1px dashed #496452;box-shadow:none;width:22px;height:20px}
+.phase-unknown{background:#f7f6e9;color:#392444;border:1px dashed #392444}
+@media(max-width:750px){
+  #panel-toggle{display:block;grid-area:toggle;min-height:34px;font-size:12px}
+  .tools{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'vars toggle';align-items:center;padding:4px 7px}
+  .tools>.variable{grid-area:vars;min-width:0}#variables{display:flex;overflow-x:auto;scrollbar-width:thin}#variables button{font-size:12px;min-height:36px;white-space:nowrap;padding:0 7px}
+  body:not([data-tools=open]) .tools>:not(.variable):not(#panel-toggle){display:none!important}
+  body[data-tools=open] .tools{display:flex;align-items:stretch;flex-flow:row wrap;gap:6px 12px;max-height:37dvh;overflow-y:auto}
+  body[data-tools=open] .tools>.variable{order:-1;flex:1 0 100%}
+  .tools .synoptic-tools>div{position:static}.tools>details{font-size:13px}
+  .legend{max-width:61%;font-size:10px}.legend small{font-size:10px}
+  .place-tools[open]{width:100%}body[data-mode=radar] .tools{display:flex;justify-content:flex-end}
+}
+
+#radar-key span{display:inline-block;margin:1px 3px;font-variant-numeric:tabular-nums}

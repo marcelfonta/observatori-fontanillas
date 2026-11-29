@@ -22,3 +22,11 @@ No hi ha avisos oficials, predicció de tempestes ni índex de risc derivat en a
 La cortina compara les dues imatges regionals de Météo-France. L’hora escrita sobre el mapa correspon al fotograma visible. En avançar el temps, les dues imatges noves es carreguen abans de substituir les anteriors. Si una font falla, el visor retira la parella i permet reintentar.
 
 En la cortina regional, la temperatura prové exclusivament del camp horari temperature_2m dels models AROME HD i ARPEGE Europa via Open-Meteo. La graella mostrejada i interpolada té la mateixa escala en °C als dos costats. Les altres variables també obren el ràster mostrejat i permeten activar les imatges WMS originals.
+
+## Lectura del mapa i comprovacions del paquet
+
+El color mostra el camp del model o la mediana per família. En precipitació, el rombe marca quantitats positives en una minoria amb mediana zero. El detall puntual indica la distància a la mostra i el valor interpolat. Els colors del radar segueixen l’escala Universal Blue en dBZ de RainViewer i l’hora només canvia quan la imatge es pot mostrar.
+
+Al mòbil, «Eines del mapa» obre els selectors de model, acumulació, capes, cerca, enllaços i velocitat. Les fletxes recorren la graella des del teclat i Retorn obre el punt. Els dos models del meteograma comparteixen eix amb el consens. Els preferits es desen al navegador.
+
+La suite del visor comprova registres duplicats, camps buits, traces, extrems tèrmics, la pluja minoritària, navegació, pressió i l’espai lliure a 360 × 640. La prova pública comprova també la ruta Anàlisi del desplegament Pages.

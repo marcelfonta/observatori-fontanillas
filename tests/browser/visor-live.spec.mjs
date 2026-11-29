@@ -46,6 +46,7 @@ test('Comprovació pública del visor amb fonts reals', async ({page}, info) => 
   await page.click('#next');
   await expect(page.locator('#title')).toHaveText('Previsió de precipitació');
   await page.click('#mode-consensus');
+  await page.click('#panel-toggle');
   await page.click('#verify-station');
   await expect(page.locator('#station-skill tbody')).toContainText('(n=',{timeout:100000});
   for(const lead of ['12','24']){
@@ -54,5 +55,11 @@ test('Comprovació pública del visor amb fonts reals', async ({page}, info) => 
   }
   console.log('Verificació a 24 h', await page.locator('#station-skill tbody').innerText());
   await info.attach('Verificació real en mòbil', {body:await page.screenshot(),contentType:'image/png'});
+  await page.locator('#station-skill form button').click();
+  await page.setViewportSize({width:1280,height:800});
+  await page.locator('header a[href*="analisi"]').click();
+  await expect(page.locator('[data-visor-view=models]')).toBeVisible();
+  await page.locator('[data-visor-view=models]').click();
+  await expect(page.locator('[data-visor-view=models]')).toHaveAttribute('aria-current','page');
   expect(problems).toEqual([]);
 });

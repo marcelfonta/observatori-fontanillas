@@ -73,3 +73,14 @@ assert.equal(onset.families.length,3);
 assert.equal(onset.spread,5);
 assert.equal(matchedObservation([{epoch:start/1000+60,temperature:0}],start+90000).row.temperature,0);
 assert.equal(matchedObservation([{epoch:start/1000-301,temperature:1}],start),undefined);
+
+const {readingAt}=await import('../visor/consensus.js');
+for(const missing of [false,'','   ',true])assert.equal(readingAt({hourly:{time:['t'],temperature_2m:[missing]}},{},'t').temperature,null);
+const rgba=(v,field)=>{const data=new Uint8ClampedArray(16);paintField(data,2,[v,v,v,v],field);return [...data.slice(0,3)];};
+assert.notDeepEqual(rgba(0,'rainTotal'),rgba(.1,'rainTotal'));
+assert.notDeepEqual(rgba(32,'temperature'),rgba(40,'temperature'));
+const {observedAt}=await import('../visor/station-skill.js');
+const observations=Array.from({length:12},(_,i)=>({epoch:600+i*300,temperature:15,rainIncrement:1,windSpeed:2}));
+const target=observations.at(-1).epoch*1000;
+assert.equal(observedAt([...observations,observations[2]],target)[1],12);
+assert.equal(observedAt([...observations,{...observations[2],rainIncrement:2}],target)[1],null);

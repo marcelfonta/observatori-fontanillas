@@ -7,10 +7,20 @@ const fields=['temperature_2m','precipitation','wind_speed_10m'];
 const hour=3600000;
 const iso=ms=>new Date(ms).toISOString().slice(0,16);
 export function observedAt(rows,target) {
+  const unique=new Map();
+  for(const row of rows){
+    if(!Number.isFinite(row.epoch))continue;
+    const earlier=unique.get(row.epoch);
+    if(!earlier){unique.set(row.epoch,{...row});continue;}
+    for(const key of ['temperature','rainIncrement','windSpeed']){
+      if(earlier[key]!==row[key]){earlier[key]=null;if(key==='rainIncrement')earlier.conflictingRain=true;}
+    }
+  }
+  rows=[...unique.values()];
   const sec=target/1000;
   const near=rows.filter(r=>Math.abs(r.epoch-sec)<=300).sort((a,b)=>Math.abs(a.epoch-sec)-Math.abs(b.epoch-sec))[0];
   const rain=rows.filter(r=>r.epoch>sec-3600 && r.epoch<=sec && Number.isFinite(r.rainIncrement)).sort((a,b)=>a.epoch-b.epoch);
-  const covered=rain.length>=6 && rain[0].epoch<=sec-3000 && rain.at(-1).epoch>=sec-600 &&
+  const covered=!rows.some(r=>r.conflictingRain && r.epoch>sec-3600 && r.epoch<=sec) && rain.length>=6 && rain[0].epoch<=sec-3000 && rain.at(-1).epoch>=sec-600 &&
     rain.every((r,i)=>!i || r.epoch-rain[i-1].epoch<=600);
   return [near?.temperature,covered?rain.reduce((sum,r)=>sum+r.rainIncrement,0):null,near?.windSpeed];
 }

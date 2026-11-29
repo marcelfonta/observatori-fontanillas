@@ -15,6 +15,7 @@ for (const width of [390, 1280]) {
       await route.fulfill({json:Array.from({length:count},()=>({hourly}))});
     });
     await page.goto('/visor/');
+    if(width===390)await page.click('#panel-toggle');
     await expect(page.locator('#model')).toHaveValue('combined');
     await page.locator('#model').selectOption('native-compare');
     await expect(page.locator('#curtain')).toBeVisible();
@@ -259,6 +260,7 @@ for(const width of [390,1280]){
       await route.fulfill({json:Array.from({length:n},()=>({hourly}))});
     });
     await page.goto('/visor/');
+    if(width===390)await page.click('#panel-toggle');
     await expect(page.locator('#status')).toContainText('8/8');
     await page.click('[data-variable=rain]');
     await page.selectOption('#period','6');
@@ -314,4 +316,26 @@ test('El zoom conserva hora i model, i l’estació compara la mateixa hora',asy
   await expect(page.locator('#hour')).toHaveValue('1');
   expect(page.url()).toBe(activeUrl);
   await page.click('#center');await expect(page.locator('#status')).toContainText('49/49 punts');
+});
+
+test('Mapa compacte, escenari minoritari, pressió i ubicació compartida',async({page})=>{
+  await page.setViewportSize({width:360,height:640});
+  const time=Array.from({length:52},(_,i)=>new Date(Math.ceil(Date.now()/3600000)*3600000+i*3600000).toISOString().slice(0,16));
+  await page.route('https://api.open-meteo.com/**',route=>{
+    const url=new URL(route.request().url()),n=url.searchParams.get('latitude')?.split(',').length||81;
+    const hourly={time,temperature_2m:time.map(()=>12),precipitation:time.map(()=>url.pathname.endsWith('/gfs')?1:0),snowfall:time.map(()=>0),pressure_msl:time.map(()=>1017)};
+    return route.fulfill({json:Array.from({length:n},()=>({hourly}))});
+  });
+  await page.goto('/visor/?variable=rain');
+  await expect(page.locator('#status')).toContainText('8/8');
+  expect((await page.locator('#map').boundingBox()).height).toBeGreaterThanOrEqual(416);
+  await expect(page.locator('#status')).toContainText('Mediana de 0 mm');
+  await expect(page.locator('.phase-symbol').first()).toHaveText('◇');
+  await page.click('[data-variable=pressure]');
+  await expect(page.locator('.sample').first()).toHaveText(/1[.]?017/);
+  await page.locator('.sample').first().focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
+  await expect(page.locator('.leaflet-popup-content')).toContainText('0 km');
+  await page.keyboard.press('Escape');
+  await page.goto('/visor/?model=GFS&variable=rain&centre=41.728,1.826&punt=41.728,1.826&zoom=9');
+  await expect(page.locator('#model')).toHaveValue('GFS');await expect(page.locator('.selected-location')).toHaveCount(1);
 });

@@ -6,7 +6,7 @@ export const MODELS = [
   { name: 'AROME HD', path: '/v1/meteofrance', model: 'meteofrance_arome_france_hd', horizon: 2, family: 'meteofrance', priority: 2 },
   { name: 'ARPEGE Europa', path: '/v1/meteofrance', model: 'meteofrance_arpege_europe', horizon: 4, family: 'meteofrance', priority: 1 },
   { name: 'GEM global', path: '/v1/gem', horizon: 7, family: 'gem' },
-  { name: 'UKMO global', path: '/v1/forecast', model: 'ukmo_seamless', horizon: 7, family: 'ukmo' }
+  { name: 'UKMO global', path: '/v1/forecast', model: 'ukmo_global_deterministic_10km', horizon: 7, family: 'ukmo' }
 ];
 export const MODEL_VARIABLES = {
   temperature: { label: 'Temperatura a 2 m', unit: '°C', digits: 1 },
