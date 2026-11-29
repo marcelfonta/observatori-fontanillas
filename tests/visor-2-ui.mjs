@@ -73,3 +73,34 @@ assert.equal(onset.families.length,3);
 assert.equal(onset.spread,5);
 assert.equal(matchedObservation([{epoch:start/1000+60,temperature:0}],start+90000).row.temperature,0);
 assert.equal(matchedObservation([{epoch:start/1000-301,temperature:1}],start),undefined);
+
+const {readingAt}=await import('../visor/consensus.js');
+for(const missing of [false,'','   ',true])assert.equal(readingAt({hourly:{time:['t'],temperature_2m:[missing]}},{},'t').temperature,null);
+const rgba=(v,field)=>{const data=new Uint8ClampedArray(16);paintField(data,2,[v,v,v,v],field);return [...data.slice(0,3)];};
+assert.notDeepEqual(rgba(0,'rainTotal'),rgba(.1,'rainTotal'));
+assert.notDeepEqual(rgba(32,'temperature'),rgba(40,'temperature'));
+const {observedAt}=await import('../visor/station-skill.js');
+const observations=Array.from({length:12},(_,i)=>({epoch:600+i*300,temperature:15,rainIncrement:1,windSpeed:2}));
+const target=observations.at(-1).epoch*1000;
+assert.equal(observedAt([...observations,observations[2]],target)[1],12);
+assert.equal(observedAt([...observations,{...observations[2],rainIncrement:2}],target)[1],null);
+
+const {pairedBaseline}=await import('../visor/station-skill.js');
+const issue=Date.UTC(2026,10,29),validTime=new Date(issue+6*3600000).toISOString().slice(0,16);
+const measurements=[0,6].flatMap(offset=>Array.from({length:12},(_,i)=>({epoch:(issue+offset*3600000)/1000-i*300,temperature:offset?12:10,rainIncrement:offset?0.1:0})));
+const archivedRuns=[['gfs_global',10,0],['ecmwf_ifs',14,1]].map(([key,temp,mm])=>({key,start:issue,data:{time:[validTime],temperature_2m:[temp],precipitation:[mm]}}));
+assert.deepEqual(pairedBaseline(archivedRuns,measurements,6),{temperature:[[0,2]],occurrence:[[.25,1]]});
+
+const {clockLabel}=await import('../visor/forecast-clock.js');
+const madrid=new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});
+assert.notEqual(clockLabel(Date.UTC(2026,9,25,0),madrid),clockLabel(Date.UTC(2026,9,25,1),madrid));
+assert.match(clockLabel(Date.UTC(2026,2,29,1),madrid),/03:00/);
+
+const {reservedWeek,scores}=await import('../visor/local-verification.js');
+assert.equal(reservedWeek(Date.UTC(2026,0,6)),true);
+assert.equal(reservedWeek(Date.UTC(2026,0,13)),false);
+const packet={reserved:true,baseline:[10,0],actual:[[12,1]],models:[
+  {name:'GFS',values:[{temperature:10,rain:0}]},{name:'ICON',values:[{temperature:14,rain:2}]}
+]};
+assert.deepEqual(scores([packet,{...packet,reserved:false}],0,true),{temperature:[[0,2]],rain:[[.25,1]]});
+assert.deepEqual(scores([{...packet,models:packet.models.slice(0,1)}],0,true),{temperature:[],rain:[]});

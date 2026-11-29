@@ -15,6 +15,7 @@ for (const width of [390, 1280]) {
       await route.fulfill({json:Array.from({length:count},()=>({hourly}))});
     });
     await page.goto('/visor/');
+    if(width===390)await page.click('#panel-toggle');
     await expect(page.locator('#model')).toHaveValue('combined');
     await page.locator('#model').selectOption('native-compare');
     await expect(page.locator('#curtain')).toBeVisible();
@@ -122,7 +123,8 @@ test('Capes GFS segueixen el fotograma i respecten les dades absents', async ({p
   await page.check('#isobars');
   await expect(page.locator('.wind-vector')).toHaveCount(49);
   await expect(page.locator('.wind-vector g').first()).toHaveAttribute('transform','rotate(180 18 18)');
-  await expect(page.locator('.pressure-label')).toHaveCount(6);
+  await expect(page.locator('.isobar')).toHaveCount(6);
+  await expect(page.locator('.pressure-label').first()).toBeAttached();
   const flow=page.locator('.wind-flow').first();
   await expect(flow).toHaveCSS('animation-name','wind-travel');
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -259,6 +261,7 @@ for(const width of [390,1280]){
       await route.fulfill({json:Array.from({length:n},()=>({hourly}))});
     });
     await page.goto('/visor/');
+    if(width===390)await page.click('#panel-toggle');
     await expect(page.locator('#status')).toContainText('8/8');
     await page.click('[data-variable=rain]');
     await page.selectOption('#period','6');
@@ -314,4 +317,130 @@ test('El zoom conserva hora i model, i l’estació compara la mateixa hora',asy
   await expect(page.locator('#hour')).toHaveValue('1');
   expect(page.url()).toBe(activeUrl);
   await page.click('#center');await expect(page.locator('#status')).toContainText('49/49 punts');
+});
+
+test('Mapa compacte, escenari minoritari, pressió i ubicació compartida',async({page})=>{
+  await page.setViewportSize({width:360,height:640});
+  const time=Array.from({length:52},(_,i)=>new Date(Math.ceil(Date.now()/3600000)*3600000+i*3600000).toISOString().slice(0,16));
+  await page.route('https://api.open-meteo.com/**',route=>{
+    const url=new URL(route.request().url()),n=url.searchParams.get('latitude')?.split(',').length||81;
+    const hourly={time,temperature_2m:time.map(()=>12),precipitation:time.map(()=>url.pathname.endsWith('/gfs')?1:0),snowfall:time.map(()=>0),pressure_msl:time.map(()=>1017)};
+    return route.fulfill({json:Array.from({length:n},()=>({hourly}))});
+  });
+  await page.goto('/visor/?variable=rain');
+  await expect(page.locator('#status')).toContainText('8/8');
+  expect((await page.locator('#map').boundingBox()).height).toBeGreaterThanOrEqual(416);
+  await expect(page.locator('#status')).toContainText('Mediana de 0 mm');
+  await expect(page.locator('.phase-symbol').first()).toHaveText('◇');
+  await page.click('[data-variable=pressure]');
+  await expect(page.locator('.sample').first()).toHaveText(/1[.]?017/);
+  await page.locator('.sample').first().focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
+  await expect(page.locator('.leaflet-popup-content')).toContainText('0 km');
+  await page.keyboard.press('Escape');
+  await page.goto('/visor/?model=GFS&variable=rain&centre=41.728,1.826&punt=41.728,1.826&zoom=9');
+  await expect(page.locator('#model')).toHaveValue('GFS');await expect(page.locator('.selected-location')).toHaveCount(1);
+});
+
+test('Perfil vertical i segon model per a l’hora seleccionada',async({page})=>{
+  const first=Math.ceil(Date.now()/3600000)*3600000;
+  const time=Array.from({length:48},(_,i)=>new Date(first+i*3600000).toISOString().slice(0,16));
+  await page.route('https://api.open-meteo.com/**',route=>{
+    const q=new URL(route.request().url()).searchParams;
+    if(q.get('hourly').includes('freezing_level_height'))return route.fulfill({json:{hourly:{time,surface_pressure:time.map(()=>950),temperature_1000hPa:time.map(()=>20),temperature_850hPa:time.map(()=>4),freezing_level_height:time.map((_,i)=>1800+i)}}});
+    const n=q.get('latitude').split(',').length,hourly={time,temperature_2m:time.map(()=>10),precipitation:time.map(()=>0)};
+    return route.fulfill({json:n===1?{hourly}:Array.from({length:n},()=>({hourly}))});
+  });
+  await page.goto('/visor/');await expect(page.locator('#status')).toContainText('8/8');
+  await page.selectOption('#model','GFS');await page.click('#next');
+  await page.locator('.sample').nth(24).focus();await page.keyboard.press('Enter');
+  await page.click('.outlook-action');
+  const dialog=page.locator('#outlook');await expect(dialog.locator('[name=model]')).toHaveValue('GFS');
+  await dialog.locator('[name=second]').selectOption('ICON');await expect(dialog.locator('thead')).toContainText('ICON');
+  await dialog.locator('[name=profile]').click();
+  await expect(dialog.locator('.profile-values')).toContainText('1801 m');
+  await expect(dialog.locator('.profile-values')).not.toContainText('1000 hPa');
+});
+
+test('Projecció geogràfica, avaria del mapa base i línia temporal accessible',async({page})=>{
+  await page.route('**/*.tile.openstreetmap.org/**',route=>route.abort());
+  const time=[new Date(Math.ceil(Date.now()/3600000)*3600000).toISOString().slice(0,16)];
+  await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:Array.from({length:49},()=>({hourly:{time,temperature_2m:[12]}}))}));
+  await page.goto('/visor/');await expect(page.locator('#base-status')).toBeVisible();await expect(page.locator('#status')).toContainText('49/49');
+  await page.locator('.skip-time').focus();await page.keyboard.press('Enter');await expect(page.locator('#hour')).toBeFocused();
+  const error=await page.evaluate(async()=>{
+    const {project}=await import('/visor/regional.js');
+    const src=document.createElement('canvas');src.width=1;src.height=500;
+    const ctx=src.getContext('2d'),south=40.5,north=42.9,lat=41.7;
+    ctx.fillStyle='white';ctx.fillRect(0,Math.floor((north-lat)/(north-south)*500),1,1);
+    const image=new Image();image.src=project(src,[[south,0],[north,3.6]]);await image.decode();
+    ctx.clearRect(0,0,1,500);ctx.drawImage(image,0,0);
+    const pixels=ctx.getImageData(0,0,1,500).data,peak=Array.from({length:500},(_,i)=>i).find(i=>pixels[i*4+3]>0);
+    const northY=L.CRS.EPSG3857.project(L.latLng(north,0)).y,southY=L.CRS.EPSG3857.project(L.latLng(south,0)).y,y=L.CRS.EPSG3857.project(L.latLng(lat,0)).y;
+    return Math.abs(peak-(northY-y)/(northY-southY)*500);
+  });
+  expect(error).toBeLessThan(1.5);
+});
+
+test('Mesura de canvi de fotograma amb graella calenta en mòbil',async({page},info)=>{
+  await page.setViewportSize({width:360,height:640});
+  const first=Math.ceil(Date.now()/3600000)*3600000;
+  const time=Array.from({length:25},(_,i)=>new Date(first+i*3600000).toISOString().slice(0,16));
+  await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:Array.from({length:49},(_,p)=>({hourly:{time,temperature_2m:time.map((_,i)=>i+p/10)}}))}));
+  await page.goto('/visor/');await expect(page.locator('#status')).toContainText('8/8');
+  const metrics=await page.evaluate(async()=>{
+    const slider=document.querySelector('#hour');
+    async function render(i){
+      const start=performance.now();slider.value=i;slider.dispatchEvent(new Event('input'));
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return performance.now()-start;
+    }
+    for(let i=0;i<6;i++)await render(i);
+    const values=[];for(let i=0;i<24;i++)values.push(await render(i%6));
+    values.sort((a,b)=>a-b);
+    return {n:values.length,p50_ms:Math.round(values[Math.ceil(values.length*.5)-1]),p95_ms:Math.round(values[Math.ceil(values.length*.95)-1])};
+  });
+  console.log('Fotogrames en mòbil emulat amb sis ràsters carregats',JSON.stringify(metrics));
+  await info.attach('Temps de fotograma',{body:JSON.stringify(metrics),contentType:'application/json'});
+});
+
+test('Anàlisi recupera la cartografia quan falla el CDN principal',async({page})=>{
+  await page.route('https://unpkg.com/leaflet@1.9.4/**',route=>route.abort());
+  await page.goto('/visor/analisi.html');
+  const models=page.locator('[data-visor-view=models]');
+  await models.click();
+  await expect(models).toHaveAttribute('aria-current','page');
+  await expect(page.locator('#map .leaflet-control-zoom-in')).toBeVisible();
+});
+
+test('Un sol model limitat per quota permet explorar els altres',async({page})=>{
+  let gfs=0;
+  const time=[new Date(Math.ceil(Date.now()/3600000)*3600000).toISOString().slice(0,16)];
+  await page.route('https://api.open-meteo.com/**',route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname.endsWith('/gfs')&&++gfs===1)return route.fulfill({status:429,headers:{'Retry-After':'2','Access-Control-Expose-Headers':'Retry-After'},json:{reason:'minute'}});
+    return route.fulfill({json:Array.from({length:49},()=>({hourly:{time,temperature_2m:[12]}}))});
+  });
+  await page.goto('/visor/');
+  await expect(page.locator('#status')).toContainText('49/49');
+  await page.selectOption('#model','ICON');await expect(page.locator('.sample').first()).toHaveText('12');
+  await expect(page.locator('#status')).toContainText('8/8');
+  expect(gfs).toBe(2);
+});
+
+test('Congela una única emissió diària i conserva l’arxiu en tornar a obrir',async({page})=>{
+  const base=Math.ceil(Date.now()/3600000)*3600000;
+  const time=Array.from({length:28},(_,i)=>new Date(base+i*3600000).toISOString().slice(0,16));
+  const hourly={time,temperature_2m:time.map(()=>12),precipitation:time.map(()=>0)};
+  await page.route('https://api.open-meteo.com/**',route=>{
+    const n=new URL(route.request().url()).searchParams.get('latitude').split(',').length;
+    return route.fulfill({json:n===1?{hourly}:Array.from({length:n},()=>({hourly}))});
+  });
+  await page.route('**/history?days=*&resolution=raw',route=>route.fulfill({json:[{epoch:Math.floor(Date.now()/3600000)*3600,temperature:11,rainIncrement:0}]}));
+  await page.route('https://single-runs-api.open-meteo.com/**',route=>route.fulfill({status:503,body:''}));
+  await page.goto('/visor/');await page.click('#verify-station');
+  const local=page.locator('.local-skill');await local.locator('summary').click();
+  await local.getByRole('button').click();await expect(local.locator('output')).toContainText('Emissió desada · 8 sortides');
+  await page.reload();await page.click('#verify-station');await local.locator('summary').click();
+  await expect(local.locator('output')).toContainText('aquest navegador · 1');await local.getByRole('button').click();
+  await expect(local.locator('output')).toContainText('ja està arxivada');
 });

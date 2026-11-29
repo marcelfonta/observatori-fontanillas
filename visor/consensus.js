@@ -41,13 +41,15 @@ export function readingAt(data, model, targetIso) {
   if (index < 0) return null;
   const numberAt = key => {
     const value = hourly[key]?.[index];
-    return value === null || value === undefined || !Number.isFinite(Number(value)) ? null : Number(value);
+    if (typeof value !== 'number' && !(typeof value === 'string' && value.trim())) return null;
+    return Number.isFinite(Number(value)) ? Number(value) : null;
   };
   return {
     model, time: targetIso,
     temperature: numberAt('temperature_2m'),
     rain: numberAt('precipitation'),
     snow: numberAt('snowfall'),
+    pressure: numberAt('pressure_msl'),
     wind: numberAt('wind_speed_10m'),
     clouds: numberAt('cloud_cover')
   };

@@ -22,3 +22,17 @@ No hi ha avisos oficials, predicció de tempestes ni índex de risc derivat en a
 La cortina compara les dues imatges regionals de Météo-France. L’hora escrita sobre el mapa correspon al fotograma visible. En avançar el temps, les dues imatges noves es carreguen abans de substituir les anteriors. Si una font falla, el visor retira la parella i permet reintentar.
 
 En la cortina regional, la temperatura prové exclusivament del camp horari temperature_2m dels models AROME HD i ARPEGE Europa via Open-Meteo. La graella mostrejada i interpolada té la mateixa escala en °C als dos costats. Les altres variables també obren el ràster mostrejat i permeten activar les imatges WMS originals.
+
+## Lectura del mapa i comprovacions del paquet
+
+El color mostra el camp del model o la mediana per família. En precipitació, el rombe marca quantitats positives en una minoria amb mediana zero. El detall puntual indica la distància a la mostra i el valor interpolat. Els colors del radar segueixen l’escala Universal Blue en dBZ de RainViewer i l’hora només canvia quan la imatge es pot mostrar.
+
+Al mòbil, «Eines del mapa» obre els selectors de model, acumulació, capes, cerca, enllaços i velocitat. Les fletxes recorren la graella des del teclat i Retorn obre el punt. Els dos models del meteograma comparteixen eix amb el consens. Els preferits es desen al navegador.
+
+La suite del visor comprova registres duplicats, camps buits, traces, extrems tèrmics, la pluja minoritària, navegació, pressió i l’espai lliure a 360 × 640. La prova pública comprova també la ruta Anàlisi del desplegament Pages.
+
+El perfil vertical puntual consulta GFS global a l’hora seleccionada i exclou nivells sota la superfície del model. La isoterma de 0 °C és l’altitud de congelació. La verificació horària ofereix MAE de temperatura i Brier d’ocurrència de pluja davant la persistència en casos comuns. El resum prospectiu consulta l’arxiu diari de Fonta i n’indica el període i la mostra. Aquests diagnòstics no modifiquen els pesos del consens.
+
+La memòria cau de graelles és privada del navegador, limitada a 16 respostes de menys de 2 MB i 12 minuts, per URL de font, finestra i hora base. El visor conserva fins a 18 ràsters per graella en memòria. El radar utilitza el paletatge documentat a https://www.rainviewer.com/api/color-schemes.html.
+
+L'arxiu horari del visor desa com a màxim una emissió diària explícita per navegador a IndexedDB. Conserva per model les dades puntuals de Sant Celoni a +6, +12 i +24 h respecte de la següent hora UTC, la recepció i l’instant de congelació. En reobrir-lo es verifiquen els terminis vençuts amb les lectures dels últims cinc dies, sense substituir observacions ja acceptades. Les setmanes reservades es fixen per calendari des de dilluns 5 de gener de 2026, una de cada quatre. El denominador és el nombre d’emissions del subconjunt; els resultats només inclouen casos amb observació, persistència i dues famílies vàlides. L’arxiu és de la consulta puntual, no dels píxels interpolats, i és independent de l’arxiu diari Fonta del portal.

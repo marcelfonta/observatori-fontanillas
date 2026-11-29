@@ -1,3 +1,4 @@
+import {leafletReady} from './leaflet-ready.js';
 import { MODELS, MODEL_VARIABLES } from './models.js';
 import { hourlyComparison, localForecastHour, readingAt, retrospectiveMetrics, summarize } from './consensus.js';
 
@@ -41,6 +42,10 @@ async function json(url, timeout = 15000) {
   } finally { clearTimeout(timer); }
 }
 
+if(!await leafletReady()){
+  $('#map').textContent='Cartografia temporalment indisponible. Torna a carregar Anàlisi.';
+  throw new Error('Cartografia indisponible');
+}
 const map = L.map('map', { scrollWheelZoom: false, zoomControl: true, minZoom: 5, maxZoom: 13 }).setView(STATION, 9);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
 const placeIcon = L.divIcon({ className: '', html: '<span class="station-marker" aria-hidden="true"></span>', iconSize: [14, 14], iconAnchor: [7, 7] });
@@ -513,6 +518,7 @@ document.querySelector('.visor-nav').addEventListener('click', event => {
   const button = event.target.closest('[data-visor-view]');
   if (button) activateView(button.dataset.visorView);
 });
+document.querySelector('.visor-nav').inert=false;
 $('#time-range').addEventListener('input', event => { stop(); state.index = Number(event.target.value); if (state.mode === 'models') { redrawArome(); forecasts(); } else redrawRadar(); });
 $('#prev').addEventListener('click', () => { stop(); state.index--; if (state.mode === 'models') { redrawArome(); forecasts(); } else redrawRadar(); });
 $('#next').addEventListener('click', () => { stop(); state.index++; if (state.mode === 'models') { redrawArome(); forecasts(); } else redrawRadar(); });

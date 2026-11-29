@@ -79,10 +79,18 @@ export function synoptic(map, points, columns, model) {
       const denseValues=fineRows?.map(row=>row.hourly?.pressure_msl?.[row.hourly?.time?.indexOf(hour)]);
       const dense=denseValues?.some(Number.isFinite);
       const lines = dense ? contours(finePoints,denseValues,denseColumns,1) : contours(points, values, columns,1);
+      const placed=[];
       for (const [level, paths] of lines) {
         L.polyline(paths,{...options,color:'white',weight:3.5,opacity:.8}).addTo(group);
-        L.polyline(paths,{...options,color:'#28352c',weight:level%4===0?2:1,opacity:1}).addTo(group);
-        const mid = paths[Math.floor(paths.length / 2)][0];
+        L.polyline(paths,{...options,className:'isobar',color:'#28352c',weight:level%4===0?2:1,opacity:1}).addTo(group);
+        const center=Math.floor(paths.length/2);
+        const candidates=[paths[center][0],...paths.map(segment=>segment[0])];
+        const mid=candidates.find(point=>{
+          const pixel=map.latLngToContainerPoint(point);
+          return !placed.some(p=>Math.abs(p.x-pixel.x)<42 && Math.abs(p.y-pixel.y)<20);
+        });
+        if(!mid)continue;
+        placed.push(map.latLngToContainerPoint(mid));
         marker(mid,'pressure-label',String(level),[34,16]);
       }
       status.textContent = !dense && !values.some(Number.isFinite) ? 'Sense pressió per a aquesta hora' :

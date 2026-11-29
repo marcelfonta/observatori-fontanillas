@@ -3,7 +3,7 @@ const api = 'https://fonta-meteo.marcelfonta.workers.dev/meteofrance/map';
 const mercator = lat => Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
 
 // The provider sends EPSG:4326. Leaflet positions the overlay in Web Mercator.
-function project(image, extent=bounds) {
+export function project(image, extent=bounds) {
   const canvas=document.createElement('canvas');
   canvas.width=image.naturalWidth || image.width;
   canvas.height=image.naturalHeight || image.height;
