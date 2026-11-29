@@ -131,7 +131,7 @@ body[data-mode=radar] :is(.model-choice,.variable,.synoptic-tools){display:none}
 .skip-time:not(:focus){position:absolute;clip-path:inset(100%)}.skip-time:focus{position:fixed;z-index:2000;background:#10291f;padding:10px}
 #panel-toggle{display:none}.place-tools summary{cursor:pointer}.place-tools form,.place-tools[open]{display:grid;gap:6px}.place-tools input{width:100%;padding:6px;font:inherit}
 #time-ticks:not([hidden]){display:flex;justify-content:space-between;font-size:10px;color:#c3d5c8}
-#overlay-source,#renew{position:absolute;z-index:500;right:8px;bottom:68px;background:#10291fee;color:white;padding:4px 6px;border-radius:4px;font-size:11px}#renew{bottom:100px}
+#renew{position:absolute;z-index:500;right:8px;bottom:68px;background:#10291fee;color:white;padding:4px 6px;border-radius:4px;font-size:11px}#renew{bottom:100px}#overlay-source:not([hidden]){display:block;font-size:11px;line-height:1.4;color:#d4eecf}
 #timing-key:not([hidden]),#radar-key:not([hidden]){display:block;max-width:215px}
 .sample.timing-state span{opacity:1;background:#f5f7efde;border:1px dashed #496452;box-shadow:none;width:22px;height:20px}
 .phase-unknown{background:#f7f6e9;color:#392444;border:1px dashed #392444}
