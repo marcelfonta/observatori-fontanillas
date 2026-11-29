@@ -84,3 +84,9 @@ const observations=Array.from({length:12},(_,i)=>({epoch:600+i*300,temperature:1
 const target=observations.at(-1).epoch*1000;
 assert.equal(observedAt([...observations,observations[2]],target)[1],12);
 assert.equal(observedAt([...observations,{...observations[2],rainIncrement:2}],target)[1],null);
+
+const {pairedBaseline}=await import('../visor/station-skill.js');
+const issue=Date.UTC(2026,10,29),validTime=new Date(issue+6*3600000).toISOString().slice(0,16);
+const measurements=[0,6].flatMap(offset=>Array.from({length:12},(_,i)=>({epoch:(issue+offset*3600000)/1000-i*300,temperature:offset?12:10,rainIncrement:offset?0.1:0})));
+const archivedRuns=[['gfs_global',10,0],['ecmwf_ifs',14,1]].map(([key,temp,mm])=>({key,start:issue,data:{time:[validTime],temperature_2m:[temp],precipitation:[mm]}}));
+assert.deepEqual(pairedBaseline(archivedRuns,measurements,6),{temperature:[[0,2]],occurrence:[[.25,1]]});

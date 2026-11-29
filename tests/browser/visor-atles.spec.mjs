@@ -339,3 +339,23 @@ test('Mapa compacte, escenari minoritari, pressió i ubicació compartida',async
   await page.goto('/visor/?model=GFS&variable=rain&centre=41.728,1.826&punt=41.728,1.826&zoom=9');
   await expect(page.locator('#model')).toHaveValue('GFS');await expect(page.locator('.selected-location')).toHaveCount(1);
 });
+
+test('Perfil vertical i segon model per a l’hora seleccionada',async({page})=>{
+  const first=Math.ceil(Date.now()/3600000)*3600000;
+  const time=Array.from({length:48},(_,i)=>new Date(first+i*3600000).toISOString().slice(0,16));
+  await page.route('https://api.open-meteo.com/**',route=>{
+    const q=new URL(route.request().url()).searchParams;
+    if(q.get('hourly').includes('freezing_level_height'))return route.fulfill({json:{hourly:{time,surface_pressure:time.map(()=>950),temperature_1000hPa:time.map(()=>20),temperature_850hPa:time.map(()=>4),freezing_level_height:time.map((_,i)=>1800+i)}}});
+    const n=q.get('latitude').split(',').length,hourly={time,temperature_2m:time.map(()=>10),precipitation:time.map(()=>0)};
+    return route.fulfill({json:n===1?{hourly}:Array.from({length:n},()=>({hourly}))});
+  });
+  await page.goto('/visor/');await expect(page.locator('#status')).toContainText('8/8');
+  await page.selectOption('#model','GFS');await page.click('#next');
+  await page.locator('.sample').nth(24).focus();await page.keyboard.press('Enter');
+  await page.click('.outlook-action');
+  const dialog=page.locator('#outlook');await expect(dialog.locator('[name=model]')).toHaveValue('GFS');
+  await dialog.locator('[name=second]').selectOption('ICON');await expect(dialog.locator('thead')).toContainText('ICON');
+  await dialog.locator('[name=profile]').click();
+  await expect(dialog.locator('.profile-values')).toContainText('1801 m');
+  await expect(dialog.locator('.profile-values')).not.toContainText('1000 hPa');
+});

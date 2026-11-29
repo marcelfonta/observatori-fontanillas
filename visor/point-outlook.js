@@ -1,3 +1,4 @@
+import {pointProfile} from './point-profile.js';
 import {forecastRequest} from './forecast-request.js';
 import {hourlyComparison, independentModels} from './consensus.js';
 import {MODELS, MODEL_VARIABLES} from './models.js';
@@ -55,6 +56,7 @@ function chart(series, model, unit, second) {
 }
 export function pointOutlook() {
   const dialog=document.querySelector('#outlook'), output=dialog.querySelector('section'), variable=dialog.querySelector('[name=variable]'), model=dialog.querySelector('[name=model]');
+  const profile=pointProfile(dialog);
   const second=dialog.querySelector('[name=second]');
   for(const [key,meta] of Object.entries({...MODEL_VARIABLES,pressure:{label:'Pressió al nivell del mar'}}))variable.add(new Option(meta.label,key));
   for(const m of MODELS)for(const control of [model,second])control.add(new Option(m.name,m.name));
@@ -81,6 +83,7 @@ export function pointOutlook() {
     dialog.querySelector('h2').textContent='Previsió al punt';
     dialog.querySelector('.location').textContent=location.lat.toFixed(3)+'°, '+location.lng.toFixed(3)+'° · 24 hores des de '+new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(firstHour);
     hours=Array.from({length:24},(_,i)=>new Date(firstHour+i*3600000).toISOString().slice(0,16));
+    profile(location,hours[0]);
     datasets=[];output.textContent='Consultant els models al punt…';dialog.showModal();
     if(grid?.some(Boolean)){
       datasets=grid;

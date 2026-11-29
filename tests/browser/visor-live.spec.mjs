@@ -59,6 +59,7 @@ test('Comprovació pública del visor amb fonts reals', async ({page}, info) => 
   await page.setViewportSize({width:1280,height:800});
   await page.locator('header a[href*="analisi"]').click();
   await expect(page.locator('[data-visor-view=models]')).toBeVisible();
+  await expect(page).toHaveTitle(/Visor del territori/);
   await page.locator('[data-visor-view=models]').click();
   await expect(page.locator('[data-visor-view=models]')).toHaveAttribute('aria-current','page');
   expect(problems).toEqual([]);

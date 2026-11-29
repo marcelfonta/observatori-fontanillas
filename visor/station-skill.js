@@ -1,8 +1,12 @@
+import {archiveSkill} from './archive-skill.js';
 const sources=[
  ['ECMWF IFS','ecmwf_ifs'],['GFS','gfs_global'],['ICON EU','icon_eu'],
  ['AROME HD','meteofrance_arome_france_hd'],['ARPEGE Europa','meteofrance_arpege_europe'],
  ['GEM global','gem_global'],['UKMO global','ukmo_global_deterministic_10km']
 ];
+import {summarize} from './consensus.js';
+import {MODELS} from './models.js';
+const archiveModelNames={'ICON EU':'ICON'};
 const fields=['temperature_2m','precipitation','wind_speed_10m'];
 const hour=3600000;
 const iso=ms=>new Date(ms).toISOString().slice(0,16);
@@ -24,8 +28,35 @@ export function observedAt(rows,target) {
     rain.every((r,i)=>!i || r.epoch-rain[i-1].epoch<=600);
   return [near?.temperature,covered?rain.reduce((sum,r)=>sum+r.rainIncrement,0):null,near?.windSpeed];
 }
+// Compare against persistence only on matching cases for both methods.
+export function pairedBaseline(pairs,rows,lead){
+  const groups=new Map(),temperature=[],occurrence=[];
+  for(const run of pairs){
+    const archiveName=sources.find(([,key])=>key===run.key)?.[0];
+    const model=MODELS.find(m=>m.name===(archiveModelNames[archiveName]||archiveName));
+    const target=run.start+lead*hour,i=run.data?.time?.indexOf(iso(target));
+    if(!model||!(i>=0))continue;
+    if(!groups.has(run.start))groups.set(run.start,[]);
+    groups.get(run.start).push({model,temperature:run.data.temperature_2m?.[i],rain:run.data.precipitation?.[i]});
+  }
+  for(const [start,samples] of groups){
+    const actual=observedAt(rows,start+lead*hour);
+    // Observations received after issue time cannot be used as the baseline.
+    const previous=observedAt(rows.filter(r=>r.epoch*1000<=start),start);
+    const temp=summarize(samples,'temperature'),rain=summarize(samples,'rain');
+    if(temp.count>=2&&Number.isFinite(actual[0])&&Number.isFinite(previous[0])){
+      temperature.push([Math.abs(temp.median-actual[0]),Math.abs(previous[0]-actual[0])]);
+    }
+    if(rain.count>=2&&Number.isFinite(actual[1])&&Number.isFinite(previous[1])){
+      const event=Number(actual[1]>=.2);
+      occurrence.push([(rain.wet/rain.count-event)**2,(Number(previous[1]>=.2)-event)**2]);
+    }
+  }
+  return {temperature,occurrence};
+}
 export function stationSkill() {
   const dialog=document.querySelector('#station-skill'),section=dialog.querySelector('section'),lead=dialog.querySelector('select');
+  archiveSkill(dialog);
   let rows=[],pairs=[],controller;
   function draw() {
     const table=document.createElement('table'),head=table.createTHead().insertRow();
@@ -48,7 +79,15 @@ export function stationSkill() {
       }
     }
     const note=document.createElement('p');note.textContent=any?'Temperatura i vent a menys de 5 min de l’hora. Pluja acumulada durant l’hora anterior. Mostra curta; cada cel·la indica el seu nombre de casos.':'Encara no hi ha parelles vàlides per a aquest termini.';
-    section.replaceChildren(note,table);
+    const baselines=pairedBaseline(pairs,rows,Number(lead.value));
+    const matched=document.createElement('details'),title=document.createElement('summary');
+    title.textContent='Consens de les passades i persistència · casos comuns';matched.append(title);
+    for(const [name,data] of [['Temperatura · MAE en °C',baselines.temperature],['Ocurrència ≥0,2 mm/h · puntuació de Brier',baselines.occurrence]]){
+      const line=document.createElement('p');
+      const mean=k=>(data.reduce((total,row)=>total+row[k],0)/data.length).toLocaleString('ca-ES',{maximumFractionDigits:3});
+      line.textContent=name+' · '+(data.length?'famílies '+mean(0)+' · persistència '+mean(1)+' · n='+data.length:'sense casos aparellats');matched.append(line);
+    }
+    section.replaceChildren(note,table,matched);
   }
   lead.onchange=draw;
   dialog.addEventListener('close',()=>controller?.abort());

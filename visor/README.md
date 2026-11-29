@@ -30,3 +30,7 @@ El color mostra el camp del model o la mediana per família. En precipitació, e
 Al mòbil, «Eines del mapa» obre els selectors de model, acumulació, capes, cerca, enllaços i velocitat. Les fletxes recorren la graella des del teclat i Retorn obre el punt. Els dos models del meteograma comparteixen eix amb el consens. Els preferits es desen al navegador.
 
 La suite del visor comprova registres duplicats, camps buits, traces, extrems tèrmics, la pluja minoritària, navegació, pressió i l’espai lliure a 360 × 640. La prova pública comprova també la ruta Anàlisi del desplegament Pages.
+
+El perfil vertical puntual consulta GFS global a l’hora seleccionada i exclou nivells sota la superfície del model. La isoterma de 0 °C és l’altitud de congelació. La verificació horària ofereix MAE de temperatura i Brier d’ocurrència de pluja davant la persistència en casos comuns. El resum prospectiu consulta l’arxiu diari de Fonta i n’indica el període i la mostra. Aquests diagnòstics no modifiquen els pesos del consens.
+
+La memòria cau de graelles és privada del navegador, limitada a 16 respostes de menys de 2 MB i 12 minuts, per URL de font, finestra i hora base. El visor conserva fins a 18 ràsters per graella en memòria. El radar utilitza el paletatge documentat a https://www.rainviewer.com/api/color-schemes.html.

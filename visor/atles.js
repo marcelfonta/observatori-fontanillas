@@ -1,3 +1,4 @@
+import {cachedGrid,saveGrid} from './grid-cache.js';
 import {mapTools} from './map-tools.js';
 import {productReading,rainTiming} from './forecast-products.js';
 import {nearStation,stationButton} from './station-point.js';
@@ -67,6 +68,11 @@ const productLabel=()=>field()==='snow'?'Neu acumulada':field()==='gust'?'Ratxa 
 const readingCache=new WeakMap();
 const frameCache=new WeakMap();
 const receivedAt=new WeakMap();
+let queuedDraw;
+function scheduleDraw(){
+  if(queuedDraw)return;
+  queuedDraw=requestAnimationFrame(()=>{queuedDraw=0;draw();});
+}
 function sample(point,model,hour){
   const row=datasets.get(model.name)?.[point];
   if(!row)return null;
@@ -176,6 +182,11 @@ function updatePick() {
       link.href='?'+new URLSearchParams({malla:key,model:key==='arome'?'AROME HD':'ARPEGE Europa',variable,lat:pick.location.lat.toFixed(4),lon:pick.location.lng.toFixed(4)});links.append(link);
     }
     body.append(links);
+  }
+  const prior=pointPopup.getContent();
+  if(prior instanceof Element){
+    const opened=new Set([...prior.querySelectorAll('details[open]>summary')].map(s=>s.textContent));
+    for(const summary of body.querySelectorAll('summary'))summary.parentElement.open=opened.has(summary.textContent);
   }
   pointPopup.setContent(body);
 }
@@ -309,7 +320,7 @@ function popupContent(point, reading) {
   }
   const meta=document.createElement('details'),title=document.createElement('summary');
   title.textContent='Fonts, passades i cobertura';meta.append(title);
-  const source=sourceAt(coordinates[point]);
+  const source=sourceAt(pick?.location||coordinates[point]);
   for(const model of MODELS.filter(m=>['combined','agreement'].includes(source)||m.name===source)){
     const data=datasets.get(model.name),p=document.createElement('p'),value=sample(point,model,displayedCityHour)?.[field()];
     const received=receivedAt.get(data);
@@ -341,6 +352,7 @@ function drawRadar() {
     const label=clock.format(time);
     el('valid').textContent=el('frame-time').textContent=label;
     el('frame-time').hidden=false;el('hour').setAttribute('aria-valuetext',label);
+    el('radar-key').title='Esquema Universal Blue · pluja i neu · zoom natiu màxim 7';
     const age=Math.max(0,Math.floor((Date.now()-radar.latest())/60000));
     el('status').textContent='Radar observat · RainViewer · última observació fa '+age+' min';
     updatePick();
@@ -492,12 +504,22 @@ async function readGrid(model,{coordinates,latitudes,longitudes,detail,detailSte
   }
   const base = 'https://api.open-meteo.com'+(model.model ? '/v1/forecast' : model.path);
   const signal=gridController.signal;
+  const cacheKey=base+'?'+params+'&visor_hour='+firstHour+'&visor_step='+(detail?detailStep:0);
+  const cached=await cachedGrid(cacheKey);
+  signal.throwIfAborted();
+  if(cached && Array.isArray(cached.rows) && cached.rows.length===coordinates.length && cached.rows.some(row=>row?.hourly?.time?.length)){
+    receivedAt.set(cached.rows,cached.received);target.set(model.name,cached.rows);return;
+  }
   const request=()=>forecastRequest(base+'?'+params,{signal,onWait:active=>{
     if(active)waitSet.add(model.name);else waitSet.delete(model.name);
-    if(target===datasets)draw();
+    if(target===datasets)scheduleDraw();
   }});
   async function fetchRows(){
     let response=await request();
+    if(response.status===400 && !params.has('bounding_box')){
+      params.set('hourly','temperature_2m,precipitation,snowfall,wind_speed_10m,cloud_cover,pressure_msl');
+      response=await request();
+    }
     if(response.status===400 && !params.has('bounding_box')){
       params.set('hourly','temperature_2m,precipitation,snowfall,wind_speed_10m,cloud_cover');
       response=await request();
@@ -528,7 +550,8 @@ async function readGrid(model,{coordinates,latitudes,longitudes,detail,detailSte
     }
   }
   if (!Array.isArray(data) || data.length!==coordinates.length || !data.some(item=>item?.hourly?.time?.length)) throw new Error('Cobertura incompleta');
-  receivedAt.set(data,Date.now());target.set(model.name,data);
+  signal.throwIfAborted();
+  const received=Date.now();receivedAt.set(data,received);target.set(model.name,data);saveGrid(cacheKey,data,received);
 }
 async function load() {
   if (pending) return;
@@ -545,7 +568,7 @@ async function load() {
       const model=missing.shift();
       try { await fetchModel(model); }
       catch { /* Keep the coverage counter and retry control available. */ }
-      finally { if(generation===version){pending--; draw();} }
+      finally { if(generation===version){pending--; scheduleDraw();} }
     }
   }
   await Promise.all(Array.from({length:detail?2:3},nextModel));
@@ -568,7 +591,11 @@ function start() {
   syncSynoptic();
   L.control.zoom({position:'topright'}).addTo(map);
   setExtent();
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  const baseLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  let baseError=false;
+  baseLayer.on('loading',()=>{baseError=false;});
+  baseLayer.on('tileerror',()=>{baseError=true;el('base-status').hidden=false;el('base-status').textContent='Cartografia base parcial';});
+  baseLayer.on('load',()=>{if(!baseError)el('base-status').hidden=true;});
   const labels=map.createPane('placeLabels');labels.style.zIndex=450;labels.style.pointerEvents='none';
   const cities=[
     ['Barcelona',41.388,2.17],['Girona',41.979,2.821],['Lleida',41.617,.62],

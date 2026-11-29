@@ -147,4 +147,7 @@ body[data-mode=radar] :is(.model-choice,.variable,.synoptic-tools){display:none}
   .place-tools[open]{width:100%}body[data-mode=radar] .tools{display:flex;justify-content:flex-end}
 }
 
+.profile-values,.archive-skill output{display:block;white-space:pre-line}.data-dialog summary{cursor:pointer}.profile-values:empty{display:none}
 #radar-key span{display:inline-block;margin:1px 3px;font-variant-numeric:tabular-nums}
+
+#base-status{position:absolute;bottom:18px;right:8px;z-index:495;background:#17291f;color:white;padding:2px 6px;font-size:11px}
