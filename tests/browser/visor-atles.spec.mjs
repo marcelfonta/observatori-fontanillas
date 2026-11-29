@@ -417,7 +417,7 @@ test('Un sol model limitat per quota permet explorar els altres',async({page})=>
   const time=[new Date(Math.ceil(Date.now()/3600000)*3600000).toISOString().slice(0,16)];
   await page.route('https://api.open-meteo.com/**',route=>{
     const url=new URL(route.request().url());
-    if(url.pathname.endsWith('/gfs')&&++gfs===1)return route.fulfill({status:429,headers:{'retry-after':'2'},json:{reason:'minute'}});
+    if(url.pathname.endsWith('/gfs')&&++gfs===1)return route.fulfill({status:429,headers:{'Retry-After':'2','Access-Control-Expose-Headers':'Retry-After'},json:{reason:'minute'}});
     return route.fulfill({json:Array.from({length:49},()=>({hourly:{time,temperature_2m:[12]}}))});
   });
   await page.goto('/visor/');
