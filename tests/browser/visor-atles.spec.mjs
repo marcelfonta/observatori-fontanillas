@@ -426,3 +426,21 @@ test('Un sol model limitat per quota permet explorar els altres',async({page})=>
   await expect(page.locator('#status')).toContainText('8/8');
   expect(gfs).toBe(2);
 });
+
+test('Congela una única emissió diària i conserva l’arxiu en tornar a obrir',async({page})=>{
+  const base=Math.ceil(Date.now()/3600000)*3600000;
+  const time=Array.from({length:28},(_,i)=>new Date(base+i*3600000).toISOString().slice(0,16));
+  const hourly={time,temperature_2m:time.map(()=>12),precipitation:time.map(()=>0)};
+  await page.route('https://api.open-meteo.com/**',route=>{
+    const n=new URL(route.request().url()).searchParams.get('latitude').split(',').length;
+    return route.fulfill({json:n===1?{hourly}:Array.from({length:n},()=>({hourly}))});
+  });
+  await page.route('**/history?days=*&resolution=raw',route=>route.fulfill({json:[{epoch:Math.floor(Date.now()/3600000)*3600,temperature:11,rainIncrement:0}]}));
+  await page.route('https://single-runs-api.open-meteo.com/**',route=>route.fulfill({status:503,body:''}));
+  await page.goto('/visor/');await page.click('#verify-station');
+  const local=page.locator('.local-skill');await local.locator('summary').click();
+  await local.getByRole('button').click();await expect(local.locator('output')).toContainText('Emissió desada · 8 sortides');
+  await page.reload();await page.click('#verify-station');await local.locator('summary').click();
+  await expect(local.locator('output')).toContainText('aquest navegador · 1');await local.getByRole('button').click();
+  await expect(local.locator('output')).toContainText('ja està arxivada');
+});

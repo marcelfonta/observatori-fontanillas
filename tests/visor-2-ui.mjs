@@ -95,3 +95,12 @@ const {clockLabel}=await import('../visor/forecast-clock.js');
 const madrid=new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});
 assert.notEqual(clockLabel(Date.UTC(2026,9,25,0),madrid),clockLabel(Date.UTC(2026,9,25,1),madrid));
 assert.match(clockLabel(Date.UTC(2026,2,29,1),madrid),/03:00/);
+
+const {reservedWeek,scores}=await import('../visor/local-verification.js');
+assert.equal(reservedWeek(Date.UTC(2026,0,6)),true);
+assert.equal(reservedWeek(Date.UTC(2026,0,13)),false);
+const packet={reserved:true,baseline:[10,0],actual:[[12,1]],models:[
+  {name:'GFS',values:[{temperature:10,rain:0}]},{name:'ICON',values:[{temperature:14,rain:2}]}
+]};
+assert.deepEqual(scores([packet,{...packet,reserved:false}],0,true),{temperature:[[0,2]],rain:[[.25,1]]});
+assert.deepEqual(scores([{...packet,models:packet.models.slice(0,1)}],0,true),{temperature:[],rain:[]});

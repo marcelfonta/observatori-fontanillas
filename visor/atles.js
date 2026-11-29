@@ -1,3 +1,4 @@
+import {localVerification} from './local-verification.js';
 import {clockLabel} from './forecast-clock.js';
 import {leafletReady} from './leaflet-ready.js';
 import {cachedGrid,saveGrid} from './grid-cache.js';
@@ -27,6 +28,7 @@ function gridAxis(key) {
 }
 const openOutlook=pointOutlook();
 stationSkill();
+localVerification(el('station-skill'));
 let latitudes = detail?gridAxis('lat'):local ? [41.57,41.65,41.73,41.81,41.89] : [40.5,40.9,41.3,41.7,42.1,42.5,42.9];
 let longitudes = detail?gridAxis('lon'):local ? [2.27,2.38,2.49,2.60,2.71] : [0,0.6,1.2,1.8,2.4,3,3.6];
 for(const latitude of latitudes){
