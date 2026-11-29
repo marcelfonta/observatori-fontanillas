@@ -401,3 +401,12 @@ test('Mesura de canvi de fotograma amb graella calenta en mòbil',async({page},i
   console.log('Fotogrames en mòbil emulat amb sis ràsters carregats',JSON.stringify(metrics));
   await info.attach('Temps de fotograma',{body:JSON.stringify(metrics),contentType:'application/json'});
 });
+
+test('Anàlisi recupera la cartografia quan falla el CDN principal',async({page})=>{
+  await page.route('https://unpkg.com/leaflet@1.9.4/**',route=>route.abort());
+  await page.goto('/visor/analisi.html');
+  const models=page.locator('[data-visor-view=models]');
+  await models.click();
+  await expect(models).toHaveAttribute('aria-current','page');
+  await expect(page.locator('#map .leaflet-control-zoom-in')).toBeVisible();
+});

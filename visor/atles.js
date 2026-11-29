@@ -1,3 +1,4 @@
+import {leafletReady} from './leaflet-ready.js';
 import {cachedGrid,saveGrid} from './grid-cache.js';
 import {mapTools} from './map-tools.js';
 import {productReading,rainTiming} from './forecast-products.js';
@@ -120,7 +121,7 @@ function rainFootprints(hour){
 function refreshSnow(hour) {
   snowLayer.clearLayers();
   el('phase-key').firstChild.textContent=field()==='snow'?'Color · neu acumulada':'Color · precipitació total';
-  el('phase-key').hidden=variable!=='rain' || radarActive || agreement();
+  el('phase-compact').hidden=el('phase-key').hidden=variable!=='rain' || radarActive || agreement();
   if(!hour || variable!=='rain' || radarActive || agreement())return;
   coordinates.forEach((coords,i)=>{
     const choice=sourceAt(coords);
@@ -223,7 +224,15 @@ function showCityValues(hour) {
   rainFootprints(hour);
   updatePick();
   
+  const occupied=[];
   for (const marker of cityMarkers) {
+    const node=marker.getElement();
+    const pos=map.latLngToContainerPoint(marker.getLatLng());
+    const box={x:pos.x,y:pos.y,w:node.offsetWidth+9,h:34};
+    const overlap=occupied.some(b=>box.x<b.x+b.w && b.x<box.x+box.w && box.y<b.y+b.h && b.y<box.y+box.h);
+    const hidden=overlap || (marker.options.relief && map.getZoom()<10);
+    node.style.visibility=hidden?'hidden':'';
+    if(!hidden)occupied.push(box);
     const label = marker.getElement().querySelector('.city-temperature');
     label.textContent = '';
     if (!hour || originalImage()) continue;
@@ -342,7 +351,7 @@ function drawRadar() {
   el('play').disabled=el('hour').disabled=false;
   el('prev').disabled=index===0;
   el('next').disabled=false;
-  el('radar-key').hidden=false;
+  el('radar-key').hidden=false;el('phase-compact').hidden=true;
   el('radar-key').textContent='Reflectivitat · dBZ';
   for(const [kind,colors] of [['Pluja',['#00a3e0','#005588','#ffaa00','#c10000','#ff77ff']],['Neu',['#7fbfff','#4f8fff','#2f6fff','#0f4fff','#002fff']]]){
     const row=document.createElement('div');row.textContent=kind+' ';
@@ -580,8 +589,8 @@ async function load() {
   }
   await Promise.all(Array.from({length:detail?2:3},nextModel));
 }
-function start() {
-  if (!window.L) { el('status').textContent='No s’ha pogut carregar el mapa. Torna a carregar la pàgina.'; return; }
+async function start() {
+  if (!await leafletReady()) { el('status').textContent='No s’ha pogut carregar el mapa. Torna a carregar la pàgina.'; return; }
   map = L.map('map',{zoomControl:false,zoomSnap:0.25,maxZoom:15,minZoom:6});
   if(local || detail)el('model').value='combined';
   el('zone').textContent=local||detail?'Obre Catalunya':'Detall del Baix Montseny';
@@ -610,8 +619,9 @@ function start() {
     ['Sant Celoni',41.69,2.489],['Vic',41.93,2.254],['Puigcerdà',42.432,1.929],
     ['Vielha',42.702,.795],['La Seu d’Urgell',42.358,1.461],['Turó de l’Home',41.776,2.435],['Granollers',41.608,2.288]
   ];
+  cities.sort((a,b)=>Number(b[0]==='Sant Celoni')-Number(a[0]==='Sant Celoni'));
   for(const [name,lat,lon] of cities){
-    cityMarkers.push(L.marker([lat,lon],{pane:'placeLabels',keyboard:false,interactive:false,
+    cityMarkers.push(L.marker([lat,lon],{pane:'placeLabels',relief:name==='Turó de l’Home',keyboard:false,interactive:false,
       icon:L.divIcon({className:'city-label',html:name+'<span class="city-temperature"></span>',iconSize:null,iconAnchor:[0,8]})
     }).addTo(map));
   }

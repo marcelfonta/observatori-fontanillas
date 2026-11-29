@@ -16,6 +16,12 @@ export function mapTools({map,cities,selectPoint,currentPoint,firstHour,selected
       panel(false);toggle.focus();
     }
   });
+  const small=matchMedia('(max-width:750px)'),legend=el('legend-toggle');
+  function expandLegend(open){
+    el('legend-notes').hidden=!open;legend.setAttribute('aria-expanded',String(open));
+  }
+  expandLegend(!small.matches);small.addEventListener('change',()=>expandLegend(!small.matches));
+  legend.onclick=()=>expandLegend(legend.getAttribute('aria-expanded')!=='true');
   const places=new Map(),list=el('places');
   function add(name,lat,lon){
     if(!inRegion(lat,lon)||places.has(normalize(name)))return;
