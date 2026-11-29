@@ -53,7 +53,7 @@ const frame = context.createImageData(raster.width,raster.height);
 let overlay;
 const cityMarkers = [];
 let displayedCityHour = null;
-let footprintLayer, snowLayer, pin, pointPopup, pick=null;
+let footprintLayer, snowLayer, pin, pointPopup, popupSize, pick=null;
 function sourceAt(location) {
   const choice=el('model').value;
   if(!native()) return choice;
@@ -142,6 +142,7 @@ function refreshSnow(hour) {
   });
 }
 function clearPick() {
+  popupSize?.disconnect();
   if(pointPopup) map.closePopup(pointPopup);
   pin?.remove();pin=null;pick=null;pointPopup=null;
 }
@@ -198,9 +199,13 @@ function selectPoint(location) {
   pin=L.marker(location,{interactive:false,keyboard:false,zIndexOffset:1500,icon:L.divIcon({
     className:'selected-location',iconSize:[22,22],iconAnchor:[11,11]
   })}).addTo(map);
-  pointPopup=L.popup({offset:[0,-14],autoPan:true,maxHeight:Math.max(160,Math.min(340,map.getSize().y-80))}).setLatLng(location);
+  map.getContainer().style.setProperty('--point-height',Math.max(100,Math.min(310,map.getSize().y-110))+'px');
+  pointPopup=L.popup({offset:[0,-14],autoPan:true,autoPanPaddingTopLeft:[12,48],autoPanPaddingBottomRight:[12,24]}).setLatLng(location);
   updatePick();
   pointPopup.openOn(map);
+  const active=pointPopup;
+  popupSize=new ResizeObserver(()=>{if(pointPopup===active)active.update();});
+  popupSize.observe(active.getElement().querySelector('.leaflet-popup-content'));
 }
 function fieldAt(location,hour,model){
     const row = latitudes.findIndex((v,i)=>v<=location.lat && location.lat<=latitudes[i+1]);
@@ -646,7 +651,7 @@ function start() {
   map.on('click',event=>selectPoint(event.latlng));
   map.on('popupclose',event=>{
     event.popup.getElement()?.remove();
-    if(event.popup===pointPopup){pin?.remove();pin=null;pick=null;pointPopup=null;}
+    if(event.popup===pointPopup){popupSize?.disconnect();pin?.remove();pin=null;pick=null;pointPopup=null;}
   });
   MODELS.forEach(model=>el('local-models').append(new Option(model.name,model.name)));
   let samples=L.layerGroup([overlay,...markers]);
@@ -741,7 +746,7 @@ function start() {
   }
   map.on('moveend zoomend',adaptiveGrid);
   function switchModel(){
-    clearPick();
+    const previousPoint=pick?.location;clearPick();
     if(joined){radarRequest++;radar.clear();radarActive=false;joined=false;index=forecastIndex;variable=priorVariable;el('boundary').hidden=true;el('hour').max='24';
       for(const b of el('variables').children)b.setAttribute('aria-pressed',String(b.dataset.variable===variable));
     }
@@ -757,6 +762,7 @@ function start() {
     legend();
     if(!native() && datasets.size<MODELS.length && !pending)void load();
     else draw();
+    if(previousPoint)selectPoint(previousPoint);
   }
   for(const id of ['period','hydro','wind-kind','discrepancy'])el(id).onchange=()=>{
     nativeKey='';legend();draw();
