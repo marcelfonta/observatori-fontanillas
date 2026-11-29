@@ -12,7 +12,13 @@ const preview=requestedPreview();
 test('Comprovació pública del visor amb fonts reals', async ({page}, info) => {
   test.skip(!preview, 'Indica el desplegament amb VISOR_PREVIEW_URL');
   test.setTimeout(420000);
-  const problems = [];
+  const problems = [],nativeCells=new Map();
+  page.on('response',async response=>{
+    const url=new URL(response.url());
+    if(!response.ok()||url.hostname!=='api.open-meteo.com'||url.searchParams.get('models')!=='meteofrance_arome_france_hd')return;
+    const data=await response.json().catch(()=>null);
+    if(Array.isArray(data))for(const cell of data)if(Number.isFinite(cell.latitude)&&Number.isFinite(cell.longitude))nativeCells.set(cell.latitude.toFixed(2)+','+cell.longitude.toFixed(2),cell.hourly);
+  });
   page.on('pageerror', error => problems.push(error.message));
   page.on('requestfailed', request => {
     const {hostname,pathname}=new URL(request.url());
@@ -34,6 +40,18 @@ test('Comprovació pública del visor amb fonts reals', async ({page}, info) => 
   await expect(status).toContainText('81/81', {timeout:165000});
   await page.selectOption('#model','AROME HD');
   await expect(page.locator('#status')).toContainText('81/81', {timeout:165000});
+  const iso=(await page.locator('#valid').getAttribute('datetime')).slice(0,16);
+  const digits=new Intl.NumberFormat('ca-ES',{maximumFractionDigits:1});
+  for(const [variable,source] of [['temperature','temperature_2m'],['rain','precipitation']]){
+    await page.click('[data-variable='+variable+']');
+    for(const [i,key] of [[0,'41.65,2.45'],[8,'41.65,2.53'],[40,'41.69,2.49'],[80,'41.73,2.53']]){
+      await expect.poll(()=>nativeCells.has(key)).toBe(true);
+      const row=nativeCells.get(key),value=row[source]?.[row.time.indexOf(iso)];
+      expect(Number.isFinite(value),'Camp natiu AROME al punt '+key).toBe(true);
+      await expect(page.locator('.sample').nth(i)).toHaveText(digits.format(value));
+    }
+  }
+  await page.click('[data-variable=temperature]');
   await page.locator('.sample').nth(40).focus();
   await page.keyboard.press('Enter');
   await page.getByRole('button',{name:'Meteograma · 24 h'}).click();

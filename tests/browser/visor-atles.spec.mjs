@@ -359,3 +359,45 @@ test('Perfil vertical i segon model per a l’hora seleccionada',async({page})=>
   await expect(dialog.locator('.profile-values')).toContainText('1801 m');
   await expect(dialog.locator('.profile-values')).not.toContainText('1000 hPa');
 });
+
+test('Projecció geogràfica, avaria del mapa base i línia temporal accessible',async({page})=>{
+  await page.route('**/*.tile.openstreetmap.org/**',route=>route.abort());
+  const time=[new Date(Math.ceil(Date.now()/3600000)*3600000).toISOString().slice(0,16)];
+  await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:Array.from({length:49},()=>({hourly:{time,temperature_2m:[12]}}))}));
+  await page.goto('/visor/');await expect(page.locator('#base-status')).toBeVisible();await expect(page.locator('#status')).toContainText('49/49');
+  await page.locator('.skip-time').focus();await page.keyboard.press('Enter');await expect(page.locator('#hour')).toBeFocused();
+  const error=await page.evaluate(async()=>{
+    const {project}=await import('/visor/regional.js');
+    const src=document.createElement('canvas');src.width=1;src.height=500;
+    const ctx=src.getContext('2d'),south=40.5,north=42.9,lat=41.7;
+    ctx.fillStyle='white';ctx.fillRect(0,Math.floor((north-lat)/(north-south)*500),1,1);
+    const image=new Image();image.src=project(src,[[south,0],[north,3.6]]);await image.decode();
+    ctx.clearRect(0,0,1,500);ctx.drawImage(image,0,0);
+    const pixels=ctx.getImageData(0,0,1,500).data,peak=Array.from({length:500},(_,i)=>i).find(i=>pixels[i*4+3]>0);
+    const northY=L.CRS.EPSG3857.project(L.latLng(north,0)).y,southY=L.CRS.EPSG3857.project(L.latLng(south,0)).y,y=L.CRS.EPSG3857.project(L.latLng(lat,0)).y;
+    return Math.abs(peak-(northY-y)/(northY-southY)*500);
+  });
+  expect(error).toBeLessThan(1.5);
+});
+
+test('Mesura de canvi de fotograma amb graella calenta en mòbil',async({page},info)=>{
+  await page.setViewportSize({width:360,height:640});
+  const first=Math.ceil(Date.now()/3600000)*3600000;
+  const time=Array.from({length:25},(_,i)=>new Date(first+i*3600000).toISOString().slice(0,16));
+  await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:Array.from({length:49},(_,p)=>({hourly:{time,temperature_2m:time.map((_,i)=>i+p/10)}}))}));
+  await page.goto('/visor/');await expect(page.locator('#status')).toContainText('8/8');
+  const metrics=await page.evaluate(async()=>{
+    const slider=document.querySelector('#hour');
+    async function render(i){
+      const start=performance.now();slider.value=i;slider.dispatchEvent(new Event('input'));
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return performance.now()-start;
+    }
+    for(let i=0;i<6;i++)await render(i);
+    const values=[];for(let i=0;i<24;i++)values.push(await render(i%6));
+    values.sort((a,b)=>a-b);
+    return {n:values.length,p50_ms:Math.round(values[Math.ceil(values.length*.5)-1]),p95_ms:Math.round(values[Math.ceil(values.length*.95)-1])};
+  });
+  console.log('Fotogrames en mòbil emulat amb sis ràsters carregats',JSON.stringify(metrics));
+  await info.attach('Temps de fotograma',{body:JSON.stringify(metrics),contentType:'application/json'});
+});

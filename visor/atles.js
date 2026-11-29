@@ -355,6 +355,7 @@ function drawRadar() {
     if(!radarActive)return;
     loadingImage=false;
     const label=clock.format(time);
+    el('valid').dateTime=time.toISOString();
     el('valid').textContent=el('frame-time').textContent=label;
     el('frame-time').hidden=false;el('hour').setAttribute('aria-valuetext',label);
     el('radar-key').title='Esquema Universal Blue · pluja i neu · zoom natiu màxim 7';
@@ -371,6 +372,7 @@ function draw() {
   const valid = new Date(firstHour+index*3600000);
   const hour = valid.toISOString().slice(0,16);
   const model = el('model').value;
+  el('valid').dateTime=valid.toISOString();
   el('valid').textContent = clock.format(valid);
   el('hour').value = index+(joined?radarLength:0);
   el('hour').setAttribute('aria-valuetext',el('valid').textContent);
