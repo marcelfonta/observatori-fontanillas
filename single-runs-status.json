@@ -1,9 +1,9 @@
 {
   "schema": 2,
   "protocol": "fonta-hourly-nearest-150s-v1",
-  "generatedAt": "2026-11-28T16:55:56.360Z",
+  "generatedAt": "2026-11-29T16:58:04.231Z",
   "station": "ISANTC198",
-  "forecastDays": 54,
+  "forecastDays": 55,
   "pairedDays": 43,
   "excludedGroups": 15,
   "scores": {
@@ -2343,6 +2343,22 @@
     {
       "date": "2026-11-26",
       "receivedAt": "2026-11-27T18:15:29.434Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-11-26",
+      "receivedAt": "2026-11-28T16:56:13.339Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-11-27",
+      "receivedAt": "2026-11-28T16:56:13.339Z",
       "complete": true,
       "validHours": 24,
       "expectedHours": 24,
