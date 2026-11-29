@@ -1,3 +1,4 @@
+import {clockLabel} from './forecast-clock.js';
 import {leafletReady} from './leaflet-ready.js';
 import {cachedGrid,saveGrid} from './grid-cache.js';
 import {mapTools} from './map-tools.js';
@@ -35,7 +36,8 @@ let datasets = new Map();
 const initialGrid={coordinates,latitudes,longitudes,datasets,detail,detailStep};
 let generation=0;
 const firstHour = Math.ceil(Date.now()/3600000)*3600000;
-const clock = new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',weekday:'short',hour:'2-digit',minute:'2-digit'});
+const clockFormat = new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',weekday:'short',hour:'2-digit',minute:'2-digit'});
+const clock={format:value=>clockLabel(value,clockFormat)};
 const numbers = [0,1].map(digits => new Intl.NumberFormat('ca-ES',{maximumFractionDigits:digits}));
 let variable = 'temperature';
 let index = 0;

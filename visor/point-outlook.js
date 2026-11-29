@@ -1,3 +1,4 @@
+import {clockLabel} from './forecast-clock.js';
 import {pointProfile} from './point-profile.js';
 import {forecastRequest} from './forecast-request.js';
 import {hourlyComparison, independentModels} from './consensus.js';
@@ -5,7 +6,7 @@ import {MODELS, MODEL_VARIABLES} from './models.js';
 
 const hourLabel = new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});
 const format = value => Number.isFinite(value) ? value.toLocaleString('ca-ES',{maximumFractionDigits:1}) : '—';
-const label = hour => hourLabel.format(new Date(hour+'Z'));
+const label = hour => clockLabel(Date.parse(hour+'Z'),hourLabel);
 const ns = 'http://www.w3.org/2000/svg';
 function element(name,text) {const node=document.createElement(name);node.textContent=text;return node;}
 function shape(name,attributes) {

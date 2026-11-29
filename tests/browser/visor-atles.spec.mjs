@@ -123,7 +123,8 @@ test('Capes GFS segueixen el fotograma i respecten les dades absents', async ({p
   await page.check('#isobars');
   await expect(page.locator('.wind-vector')).toHaveCount(49);
   await expect(page.locator('.wind-vector g').first()).toHaveAttribute('transform','rotate(180 18 18)');
-  await expect(page.locator('.pressure-label')).toHaveCount(6);
+  await expect(page.locator('.isobar')).toHaveCount(6);
+  await expect(page.locator('.pressure-label').first()).toBeAttached();
   const flow=page.locator('.wind-flow').first();
   await expect(flow).toHaveCSS('animation-name','wind-travel');
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -409,4 +410,19 @@ test('Anàlisi recupera la cartografia quan falla el CDN principal',async({page}
   await models.click();
   await expect(models).toHaveAttribute('aria-current','page');
   await expect(page.locator('#map .leaflet-control-zoom-in')).toBeVisible();
+});
+
+test('Un sol model limitat per quota permet explorar els altres',async({page})=>{
+  let gfs=0;
+  const time=[new Date(Math.ceil(Date.now()/3600000)*3600000).toISOString().slice(0,16)];
+  await page.route('https://api.open-meteo.com/**',route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname.endsWith('/gfs')&&++gfs===1)return route.fulfill({status:429,headers:{'retry-after':'2'},json:{reason:'minute'}});
+    return route.fulfill({json:Array.from({length:49},()=>({hourly:{time,temperature_2m:[12]}}))});
+  });
+  await page.goto('/visor/');
+  await expect(page.locator('#status')).toContainText('49/49');
+  await page.selectOption('#model','ICON');await expect(page.locator('.sample').first()).toHaveText('12');
+  await expect(page.locator('#status')).toContainText('8/8');
+  expect(gfs).toBe(2);
 });
