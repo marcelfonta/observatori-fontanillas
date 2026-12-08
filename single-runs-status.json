@@ -1,90 +1,90 @@
 {
   "schema": 2,
   "protocol": "fonta-hourly-nearest-150s-v1",
-  "generatedAt": "2026-12-07T21:56:34.400Z",
+  "generatedAt": "2026-12-08T20:31:18.959Z",
   "station": "ISANTC198",
   "forecastDays": 59,
-  "pairedDays": 46,
-  "excludedGroups": 18,
+  "pairedDays": 47,
+  "excludedGroups": 19,
   "scores": {
     "ecmwf_ifs025": {
       "hourly": {
-        "samples": 1104,
-        "mae": 1.516,
-        "bias": -0.027,
-        "rmse": 1.886
+        "samples": 1128,
+        "mae": 1.504,
+        "bias": -0.03,
+        "rmse": 1.874
       },
       "max": {
-        "samples": 46,
-        "mae": 1.591,
-        "bias": -1.261,
-        "rmse": 1.918
+        "samples": 47,
+        "mae": 1.56,
+        "bias": -1.236,
+        "rmse": 1.897
       },
       "min": {
-        "samples": 46,
-        "mae": 1.557,
-        "bias": 0.965,
-        "rmse": 1.928
+        "samples": 47,
+        "mae": 1.547,
+        "bias": 0.968,
+        "rmse": 1.914
       }
     },
     "icon_eu": {
       "hourly": {
-        "samples": 1104,
-        "mae": 1.469,
-        "bias": -0.24,
-        "rmse": 1.801
+        "samples": 1128,
+        "mae": 1.457,
+        "bias": -0.217,
+        "rmse": 1.79
       },
       "max": {
-        "samples": 46,
-        "mae": 2.22,
-        "bias": -2.072,
-        "rmse": 2.515
+        "samples": 47,
+        "mae": 2.189,
+        "bias": -2.011,
+        "rmse": 2.491
       },
       "min": {
-        "samples": 46,
-        "mae": 1.574,
-        "bias": 1.239,
-        "rmse": 1.927
+        "samples": 47,
+        "mae": 1.591,
+        "bias": 1.264,
+        "rmse": 1.938
       }
     },
     "meteofrance_arome_france": {
       "hourly": {
-        "samples": 1104,
-        "mae": 1.169,
-        "bias": 0.137,
-        "rmse": 1.517
+        "samples": 1128,
+        "mae": 1.162,
+        "bias": 0.129,
+        "rmse": 1.509
       },
       "max": {
-        "samples": 46,
-        "mae": 1.58,
-        "bias": -0.911,
-        "rmse": 1.887
+        "samples": 47,
+        "mae": 1.553,
+        "bias": -0.885,
+        "rmse": 1.867
       },
       "min": {
-        "samples": 46,
-        "mae": 1.309,
-        "bias": 0.97,
-        "rmse": 1.497
+        "samples": 47,
+        "mae": 1.283,
+        "bias": 0.951,
+        "rmse": 1.481
       }
     },
     "blend": {
       "hourly": {
-        "samples": 1104,
-        "mae": 1.263,
-        "bias": -0.043,
-        "rmse": 1.555
+        "samples": 1128,
+        "mae": 1.249,
+        "bias": -0.04,
+        "rmse": 1.542
       },
       "max": {
-        "samples": 46,
-        "mae": 1.775,
-        "bias": -1.514,
-        "rmse": 2.023
+        "samples": 47,
+        "mae": 1.745,
+        "bias": -1.475,
+        "rmse": 2.002
       },
       "min": {
-        "samples": 46,
-        "mae": 1.501,
-        "bias": 1.249,
-        "rmse": 1.78
+        "samples": 47,
+        "mae": 1.504,
+        "bias": 1.257,
+        "rmse": 1.777
       }
     }
   },
@@ -410,6 +410,13 @@
       "observedAvailableAt": "2026-12-06T17:14:21.535Z",
       "hours": 24,
       "maxOffsetSeconds": 39
+    },
+    {
+      "date": "2026-12-06",
+      "issuedAt": "2026-12-05T17:16:13.273Z",
+      "observedAvailableAt": "2026-12-07T21:57:12.314Z",
+      "hours": 24,
+      "maxOffsetSeconds": 44
     }
   ],
   "compatibleWithDailyV1": false,
@@ -2488,6 +2495,22 @@
     {
       "date": "2026-12-05",
       "receivedAt": "2026-12-06T17:14:21.535Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-12-05",
+      "receivedAt": "2026-12-07T21:57:12.314Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-12-06",
+      "receivedAt": "2026-12-07T21:57:12.314Z",
       "complete": true,
       "validHours": 24,
       "expectedHours": 24,
