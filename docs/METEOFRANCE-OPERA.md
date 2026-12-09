@@ -1,5 +1,51 @@
 # Integració del radar europeu EUMETNET OPERA
 
+## Migració ORD — 9 de desembre de 2026
+
+Météo-France ha avisat el projecte (cas `T#169758`) que l'API **RadarOpera**
+s'aturarà durant el segon trimestre de 2027. Els permisos i la configuració
+actuals **no** es traspassaran automàticament a la nova API **ORD** d'EUMETNET.
+RadarOpera continua documentada més avall com a contracte històric, però no és
+el destí de cap integració nova. El visor públic actual no consulta RadarOpera
+ni ORD i, per tant, aquest canvi no li provoca cap tall.
+
+L'[API ORD oficial](https://eumetnet.github.io/openradardata-documentation/1-ORD-API-overview/)
+utilitza ara `https://api.meteogate.eu/eu-eumetnet-weather-radar`. El catàleg
+de [productes i exemples](https://eumetnet.github.io/openradardata-documentation/2-ORD-API-discovering-and-accessing-data/)
+identifica el compost europeu com `0-20010-0-OPERA`: reflectivitat `DBZH`,
+intensitat `RATE` i acumulació horària `ACRR`, amb fitxers ODIM HDF5 o GeoTIFF.
+La consulta de metadades no és una imatge preparada per mostrar al mapa. La
+licència dels **compostos OPERA** és CC BY 4.0, amb atribució a EUMETNET; les
+dades de radars individuals poden tenir excepcions de llicència.
+
+El 09/12 s'ha fet una consulta anònima, petita i només de metadades del compost
+`DBZH` entre les 17:00 i les 17:30 UTC: HTTP 200, sis instants a intervals de
+5 minuts i enllaços ODIM. La mateixa consulta amb `format=GeoTIFF` ha retornat
+HTTP 200 i enllaços GeoTIFF. La sonda reproduïble no descarrega fitxers ni
+mostra les seves URL:
+
+Les consultes equivalents de `RATE` i `ACRR` en GeoTIFF també han retornat
+HTTP 200, amb tres instants cadascuna a la mateixa finestra. Això acredita
+l'accés a les metadades, però encara no la qualitat visual ni la cobertura
+útil de les imatges.
+
+```sh
+node scripts/ord-metadata-probe.mjs 2026-12-09T17:00:00Z DBZH GeoTIFF
+```
+
+La documentació oficial indica que des del 08/12 s'utilitzen nous endpoints,
+després d'una incidència d'infraestructura; l'arxiu dels compostos està restaurat,
+però l'arxiu de radars individuals encara s'està recuperant. ORD permet una
+prova anònima amb límits baixos; l'ús estable requereix revisar la clau pròpia
+de MeteoGate i els límits aplicables. No reutilitzar la credencial RadarOpera.
+
+**Següent pas tècnic:** comprovar amb mostres reals `DBZH`, `RATE` i `ACRR`,
+frescor, cobertura de Catalunya, georeferència, transparència i escala de colors
+del GeoTIFF. Preparar després un adaptador o proxy acotat amb memòria cau i
+fallback a les fonts actuals. No activar cap capa pública fins que aquestes
+proves i la previsualització siguin correctes. Rollback: retirar l'adaptador;
+el visor existent no s'ha alterat.
+
 ## Estat verificat
 
 **Aclariment del 2 de novembre de 2026 (cas T#169758):** Météo-France ha
@@ -17,7 +63,9 @@ incorporat al repositori ni als informes.
 La llicència comunicada al projecte és **CC-BY-4.0**. El portal precisa que
 l’ús gratuït requereix autorització d’EUMETNET i està destinat a finalitats
 pedagògiques i de recerca; altres usos, inclòs el comercial, es regeixen per
-les condicions ECOMET. Abans d’ampliar l’ús cal revisar aquestes condicions.
+les condicions ECOMET. Aquestes eren les condicions exposades pel portal
+**RadarOpera**; l'accés ORD actual es regeix per la seva pròpia documentació i
+metadades de llicència. Abans d’ampliar l’ús cal revisar aquestes condicions.
 
 ## Contracte oficial RadarOpera
 

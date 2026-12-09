@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09 — Preparació de la migració del radar europeu
+
+- La prova de metadades del radar europeu passa a l'API ORD d'EUMETNET, amb finestra temporal i productes acotats, límit de resposta i sense descarregar ni imprimir enllaços a fitxers.
+- El pla registra l'aturada de RadarOpera al segon trimestre de 2027 i la necessitat d'un accés ORD independent. El visor públic i les automatitzacions no canvien.
+
 ## 2026-11-26 · Captures prospectives de Fonta
 
 - El laboratori Fonta té més oportunitats de captura diürna (08:17, 10:17, 12:17, 14:17 i 16:17 UTC) i conserva la captura vespertina de les 20:17 UTC. L'arxiu continua limitat a una captura `am` i una `pm` per dia.
