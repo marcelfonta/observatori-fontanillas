@@ -695,6 +695,23 @@ posicions han superat les proves astronòmiques definides.
 
 ### Radar europeu EUMETNET OPERA
 
+**Actualització 09/12/2026:** Météo-France ha anunciat que RadarOpera
+s'aturarà durant el segon trimestre de 2027. La migració serà a l'API ORD
+d'EUMETNET i no heretarà els accessos actuals. Ja s'ha validat una consulta
+anònima de metadades `DBZH` i GeoTIFF sobre ORD; el visor públic encara no usa
+cap de les dues API. El contracte antic queda com a antecedent, no com a via
+d'implantació. Vegeu `docs/METEOFRANCE-OPERA.md`.
+
+Ja s'ha identificat el nou endpoint i fet una prova anònima, petita i sense
+descàrregues del compost europeu `DBZH` en ODIM i GeoTIFF.
+Les metadades de `RATE` i `ACRR` també han respost correctament.
+- [ ] Verificar amb mostres reals la frescor, cobertura catalana,
+  georeferència, unitats, escala i mida dels GeoTIFF abans de dibuixar-los.
+- [ ] Configurar una clau pròpia de MeteoGate només si els límits anònims no
+  serveixen per a l'ús previst; no reutilitzar els accessos de RadarOpera.
+- [ ] Preparar un adaptador amb pressupost de peticions, memòria cau i fallback
+  a Meteocat i RainViewer; validar-lo a previsualització abans d'exposar ORD.
+
 Météo-France va aprovar el cas `T#169758` el 22 d’octubre de 2026. El 2 de
 novembre va aclarir que la producció d'**Odyssey** va acabar el gener de 2025:
 no s'ha de consultar `/archive/odyssey` per a períodes posteriors al 31 de
@@ -705,17 +722,10 @@ demostra. La correcció consta també a `docs/METEOFRANCE-OPERA.md`. La
 integració romandrà tancada al públic fins
 a validar l'accés real, la cobertura i la degradació segura.
 
-- [ ] Adaptar la sonda privada perquè consulti un recurs Cirrus/Nimbus recent
-  amb una petició petita i no destructiva; reservar Odyssey només per a dates
-  fins al 31/01/2025. Comprovar per separat els permisos de temps real i arxiu.
-- [ ] Validar amb aquesta prova cobertura geogràfica, productes disponibles,
-  resolució, passos temporals, retard, valors absents i accés a l’arxiu. Si
-  Cirrus/Nimbus encara retorna 401/403, comunicar la ruta, l'estat i la
-  referència `T#169758` a Météo-France, sense compartir credencials.
-- [ ] Guardar la credencial exclusivament com a secret de Cloudflare i crear un
+- [ ] Guardar una eventual credencial ORD exclusivament com a secret de Cloudflare i crear un
   proxy del Worker amb llista tancada de productes i temps, validació de
   paràmetres, límits de mida, temps d’espera i memòria cau adequada.
-- [ ] Incorporar OPERA al visor com a capa europea diferenciada de Meteocat i
+- [ ] Incorporar els compostos OPERA via ORD al visor com a capa europea diferenciada de Meteocat i
   RainViewer, amb hora i frescor visibles i atribució **EUMETNET OPERA · CC BY
   4.0**.
 - [ ] Conservar Meteocat com a referència oficial local i RainViewer com a
