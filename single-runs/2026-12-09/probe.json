@@ -1,0 +1,35 @@
+{
+  "startedAt": "2026-12-09T23:29:25.162Z",
+  "finishedAt": "2026-12-09T23:29:26.121Z",
+  "policy": {
+    "issuePolicy": "fonta-first-prospective-08-18z-v2",
+    "run": "2026-12-09T00:00",
+    "targetDate": "2026-12-10",
+    "maxRequests": 3,
+    "retries": 0
+  },
+  "results": [
+    {
+      "model": "ecmwf_ifs025",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "prospective": false
+    },
+    {
+      "model": "icon_eu",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "prospective": false
+    },
+    {
+      "model": "meteofrance_arome_france",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "prospective": false
+    }
+  ],
+  "activated": false
+}
