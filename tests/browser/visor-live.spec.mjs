@@ -101,8 +101,12 @@ test('Graella pública del Montseny i valor horari a Sant Celoni',async({page},i
   for(const [field,unit] of [['precipitation','mm'],['snowfall','cm']]){
     await page.selectOption('#field',field);
     const value=cell.hourly[field][hour];
-    expect(Number.isFinite(value)).toBe(true);
-    await expect(page.locator('#reading')).toContainText('AROME HD '+fmt.format(value)+' '+unit);
+    if(field==='precipitation')expect(Number.isFinite(value)).toBe(true);
+    const expected=Number.isFinite(value)?fmt.format(value)+' '+unit:'—';
+    await expect(page.locator('#reading')).toContainText('AROME HD '+expected+' · Regional');
+    if(field==='snowfall' && cells.every(r=>!Number.isFinite(r.hourly.snowfall?.[r.hourly.time.indexOf(valid)]))){
+      await expect(page.locator('#status')).toContainText('cap valor de neu nova');
+    }
   }
   await info.attach('Montseny en mòbil',{body:await page.screenshot(),contentType:'image/png'});
 });

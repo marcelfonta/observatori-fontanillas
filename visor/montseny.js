@@ -57,7 +57,7 @@ function draw(){
   }else{image?.remove();image=null;}
   const pending=state[mode]==='pending',failed=state[mode]==='failed';
   el('status').textContent=pending?'Carregant '+(mode==='native'?'les cel·les AROME HD':'el mostreig regional')+'…':
-    failed?'La font seleccionada no ha respost.':valid===0?'Sense dades per a aquesta hora.':
+    failed?'La font seleccionada no ha respost.':valid===0?(field==='snowfall'?'AROME HD no facilita cap valor de neu nova en aquesta graella per a l’hora triada.':'Sense dades per a aquesta hora.'):
     mode==='native'?valid+' de '+rows*columns+' cel·les amb dada · cada color correspon a una cel·la del model.':
     'Mateix model i hora · interpolació del mostreig regional del visor.';
   if(state[mode==='native'?'regional':'native']==='failed')el('status').textContent+=' Comparació parcial.';
