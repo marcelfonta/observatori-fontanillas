@@ -22,6 +22,17 @@ for (const width of [390, 1280]) {
     await expect(page.locator('#legend-title')).toHaveText('Temperatura a 2 m · °C');
     const city = page.locator('.city-label').filter({hasText:'Sant Celoni'}).locator('.city-temperature');
     await expect(city).toHaveText('0 °C');
+    await page.selectOption('#left-model','GFS');
+    await expect(page.locator('.curtain-labels span').first()).toHaveText('GFS');
+    await expect(page.locator('#status')).toContainText('GFS i ARPEGE Europa');
+    await page.selectOption('#right-model','GFS');
+    await expect(page.locator('#left-model')).toHaveValue('ARPEGE Europa');
+    await expect(page.locator('#status')).toContainText('ARPEGE Europa i GFS');
+    await expect(city).toHaveText('10 °C');
+    await page.selectOption('#left-model','AROME HD');
+    await page.selectOption('#right-model','ARPEGE Europa');
+    await expect(page.locator('#status')).toContainText('AROME HD i ARPEGE Europa');
+    await expect(city).toHaveText('0 °C');
     await page.locator('#model').selectOption('combined');
     const points = page.locator('.sample');
     await expect(page.locator('#status')).toContainText('49/49');

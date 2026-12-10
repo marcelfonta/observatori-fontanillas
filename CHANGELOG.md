@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-10 · Cortina multimodel i graella del Montseny
+
+- El visor permet comparar dues de les vuit sortides connectades, compartir la parella i consultar el model de cada costat a la mateixa hora.
+- La vista del Montseny mostra precipitació horària i neu nova a les cel·les AROME HD de 0,01°, amb el mostreig regional del mateix model com a referència i accés al radar observat.
+
 ## 2026-12-09 — Preparació de la migració del radar europeu
 
 - La prova de metadades del radar europeu passa a l'API ORD d'EUMETNET, amb finestra temporal i productes acotats, límit de resposta i sense descarregar ni imprimir enllaços a fitxers.

@@ -82,3 +82,34 @@ test('Comprovació pública del visor amb fonts reals', async ({page}, info) => 
   await expect(page.locator('[data-visor-view=models]')).toHaveAttribute('aria-current','page');
   expect(problems).toEqual([]);
 });
+
+test('Graella pública del Montseny i valor horari a Sant Celoni',async({page},info)=>{
+  test.skip(!preview,'Cal una previsualització de Pages');
+  test.setTimeout(360000);
+  await page.setViewportSize({width:390,height:800});
+  const source=page.waitForResponse(r=>r.ok() && new URL(r.url()).searchParams.has('bounding_box'),{timeout:140000}).then(r=>r.json()).catch(()=>null);
+  const response=await page.goto(new URL('/montseny.html',preview).href,{waitUntil:'domcontentloaded'});
+  expect(response?.ok()).toBeTruthy();
+  await expect(page.locator('#status')).toContainText('768 de 768',{timeout:140000});
+  const reading=page.locator('#reading'),both=/AROME HD [\d,]+ mm · Regional [\d,]+ mm/;
+  await expect.poll(async()=>both.test(await reading.innerText()) || await page.locator('#retry').isVisible(),{timeout:120000}).toBe(true);
+  if(!both.test(await reading.innerText()))await page.locator('#retry').click();
+  await expect(reading).toHaveText(both,{timeout:110000});
+  const cells=await source;
+  const cell=cells?.find(row=>Math.round(row.latitude*100)===4169 && Math.round(row.longitude*100)===249);
+  expect(cell).toBeTruthy();
+  const valid=(await page.locator('#valid').getAttribute('datetime')).slice(0,16);
+  const hour=cell.hourly.time.indexOf(valid),fmt=new Intl.NumberFormat('ca-ES',{maximumFractionDigits:2});
+  expect(hour).toBeGreaterThanOrEqual(0);
+  for(const [field,unit] of [['precipitation','mm'],['snowfall','cm']]){
+    await page.selectOption('#field',field);
+    const value=cell.hourly[field][hour];
+    if(field==='precipitation')expect(Number.isFinite(value)).toBe(true);
+    const expected=Number.isFinite(value)?fmt.format(value)+' '+unit:'—';
+    await expect(page.locator('#reading')).toContainText('AROME HD '+expected+' · Regional');
+    if(field==='snowfall' && cells.every(r=>!Number.isFinite(r.hourly.snowfall?.[r.hourly.time.indexOf(valid)]))){
+      await expect(page.locator('#status')).toContainText('cap valor de neu nova');
+    }
+  }
+  await info.attach('Montseny en mòbil',{body:await page.screenshot(),contentType:'image/png'});
+});

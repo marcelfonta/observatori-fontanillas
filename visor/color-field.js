@@ -49,3 +49,9 @@ export function paintField(pixels, size, values, variable) {
     }
   }
 }
+
+export function cellColor(value,variable){
+  const stops=palettes[variable],min=stops[0][0],max=stops.at(-1)[0];
+  const bin=Math.max(0,Math.min(2048,Math.round((value-min)*2048/(max-min))));
+  return 'rgb('+lookup[variable][bin].join(',')+')';
+}

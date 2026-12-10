@@ -69,7 +69,7 @@ export function mapTools({map,cities,selectPoint,currentPoint,firstHour,selected
     const url=new URL(location.href),q=url.searchParams,center=map.getCenter(),spot=currentPoint();
     q.set('centre',[center.lat.toFixed(4),center.lng.toFixed(4)].join(','));q.set('zoom',map.getZoom());
     if(spot)q.set('punt',[spot.lat.toFixed(4),spot.lng.toFixed(4)].join(','));else q.delete('punt');
-    for(const [key,id] of [['model','model'],['period','period'],['camp','hydro'],['vent','wind-kind'],['discrepancia','discrepancy'],['cortina','divider']])q.set(key,el(id).value);
+    for(const [key,id] of [['model','model'],['period','period'],['camp','hydro'],['vent','wind-kind'],['discrepancia','discrepancy'],['cortina','divider'],['esquerra','left-model'],['dreta','right-model']])q.set(key,el(id).value);
     for(const id of ['wind-arrows','isobars','original-image'])q.set(id,el(id).checked?'1':'0');
     q.set('variable',variable());q.set('mode',radarActive()?'radar':'previsio');
     const time=selectedTime();if(Number.isFinite(time))q.set('hora',new Date(time).toISOString());

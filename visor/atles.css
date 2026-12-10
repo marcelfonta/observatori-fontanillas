@@ -162,3 +162,5 @@ body[data-mode=radar] :is(.model-choice,.variable,.synoptic-tools){display:none}
 
 #legend-toggle{display:block;background:transparent;border:0;padding:0;min-height:25px;color:inherit;text-align:left}#legend-toggle::after{content:' ▴';font-size:11px}#legend-toggle[aria-expanded=false]::after{content:' ▾'}
 #phase-compact{display:none}#legend-toggle[aria-expanded=false]~#phase-compact:not([hidden]){display:block;font-size:10px}
+
+#model-pair:not([hidden]){display:flex;flex-wrap:wrap;gap:.45rem}#model-pair label{display:grid;min-width:0;gap:.15rem;flex:1 1 7rem}#model-pair select{max-width:100%;width:100%}

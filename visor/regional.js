@@ -54,11 +54,10 @@ export function regionalLayer(map, forecastFrame, sampleBounds) {
       return display;
     }finally{URL.revokeObjectURL(url);}
   }
-  async function show(model,variable,time,sampled){
+  async function show(models,variable,time,sampled){
     controller?.abort();
     const request=new AbortController();
     controller=request;
-    const models=model==='compare'?['arome','arpege']:[model];
     try{
       const signal=AbortSignal.any([request.signal,AbortSignal.timeout(20000)]);
       const extent = sampled ? sampleBounds() : bounds;
@@ -75,7 +74,7 @@ export function regionalLayer(map, forecastFrame, sampleBounds) {
       const previous=visible;
       visible=images.map(image=>{
         const frame=image.cloneNode();
-        return L.imageOverlay(frame,extent,{opacity:.83,attribution:sampled?'Météo-France via Open-Meteo':'Météo-France · Licence Ouverte'}).addTo(map);
+        return L.imageOverlay(frame,extent,{opacity:.83,attribution:sampled?'Models via Open-Meteo':'Météo-France · Licence Ouverte'}).addTo(map);
       });
       position();
       previous.forEach(layer=>layer.remove());
