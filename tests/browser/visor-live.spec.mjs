@@ -85,13 +85,16 @@ test('Comprovació pública del visor amb fonts reals', async ({page}, info) => 
 
 test('Graella pública del Montseny i valor horari a Sant Celoni',async({page},info)=>{
   test.skip(!preview,'Cal una previsualització de Pages');
-  test.setTimeout(180000);
+  test.setTimeout(360000);
   await page.setViewportSize({width:390,height:800});
   const source=page.waitForResponse(r=>r.ok() && new URL(r.url()).searchParams.has('bounding_box'),{timeout:140000}).then(r=>r.json()).catch(()=>null);
   const response=await page.goto(new URL('/montseny.html',preview).href,{waitUntil:'domcontentloaded'});
   expect(response?.ok()).toBeTruthy();
   await expect(page.locator('#status')).toContainText('768 de 768',{timeout:140000});
-  await expect(page.locator('#reading')).toHaveText(/AROME HD [\d,]+ mm · Regional [\d,]+ mm/,{timeout:30000});
+  const reading=page.locator('#reading'),both=/AROME HD [\d,]+ mm · Regional [\d,]+ mm/;
+  await expect.poll(async()=>both.test(await reading.innerText()) || await page.locator('#retry').isVisible(),{timeout:120000}).toBe(true);
+  if(!both.test(await reading.innerText()))await page.locator('#retry').click();
+  await expect(reading).toHaveText(both,{timeout:110000});
   const cells=await source;
   const cell=cells?.find(row=>Math.round(row.latitude*100)===4169 && Math.round(row.longitude*100)===249);
   expect(cell).toBeTruthy();

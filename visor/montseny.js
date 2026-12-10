@@ -1,4 +1,5 @@
 import {leafletReady} from './leaflet-ready.js';
+import {cachedGrid,saveGrid} from './grid-cache.js';
 import {forecastRequest} from './forecast-request.js';
 import {project} from './regional.js';
 import {cellColor,palettes} from './color-field.js';
@@ -12,6 +13,7 @@ const hours=Array.from({length:25},(_,i)=>new Date(start+i*3600000).toISOString(
 let map,image,marker,nativeCells,regionalRows,timer;
 let point=[41.69,2.49];
 const state={native:'pending',regional:'pending'};
+const waits=new Set();
 function stop(){
   clearInterval(timer);timer=null;
   el('play').textContent='Reprodueix';el('play').setAttribute('aria-pressed','false');
@@ -56,11 +58,12 @@ function draw(){
     else image=L.imageOverlay(src,bounds,{opacity:.76,attribution:'AROME HD · Météo-France via <a href="https://open-meteo.com/">Open-Meteo</a>'}).addTo(map);
   }else{image?.remove();image=null;}
   const pending=state[mode]==='pending',failed=state[mode]==='failed';
-  el('status').textContent=pending?'Carregant '+(mode==='native'?'les cel·les AROME HD':'el mostreig regional')+'…':
+  el('status').textContent=pending?(waits.has(mode)?'Límit temporal del proveïdor. Reintentant… ':'Carregant ')+(mode==='native'?'les cel·les AROME HD':'el mostreig regional')+'…':
     failed?'La font seleccionada no ha respost.':valid===0?(field==='snowfall'?'AROME HD no facilita cap valor de neu nova en aquesta graella per a l’hora triada.':'Sense dades per a aquesta hora.'):
     mode==='native'?valid+' de '+rows*columns+' cel·les amb dada · cada color correspon a una cel·la del model.':
     'Mateix model i hora · interpolació del mostreig regional del visor.';
   if(state[mode==='native'?'regional':'native']==='failed')el('status').textContent+=' Comparació parcial.';
+  if(state[mode]==='ready' && state[mode==='native'?'regional':'native']==='pending')el('status').textContent+=' Comparació en càrrega.';
   el('retry').hidden=!Object.values(state).includes('failed');
   el('play').disabled=el('hour').disabled=pending || failed;
   if(el('play').disabled)stop();
@@ -76,12 +79,21 @@ async function load(mode){
     p.set('longitude',regionalLats.flatMap(()=>regionalLons).join(','));
   }
   try{
-    const response=await forecastRequest('https://api.open-meteo.com/v1/forecast?'+p);
-    if(!response.ok)throw Error();
-    const data=await response.json();
+    const url='https://api.open-meteo.com/v1/forecast?'+p;
+    const cached=await cachedGrid(url);
+    let data=cached?.rows;
+    if(!data){
+      const response=await forecastRequest(url,{onWait(active){
+        if(active)waits.add(mode);else waits.delete(mode);
+        draw();
+      }});
+      if(!response.ok)throw Error();
+      data=await response.json();
+    }
     if(!Array.isArray(data))throw Error();
     if(mode==='native'){nativeCells=centers(data);if(!nativeCells.size)throw Error();}
     else{if(data.length!==9)throw Error();regionalRows=data;}
+    if(!cached)void saveGrid(url,data,Date.now());
     state[mode]='ready';
   }catch{state[mode]='failed';}
   draw();
@@ -106,6 +118,9 @@ async function startMap(){
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   el('retry').onclick=()=>{for(const key of Object.keys(state))if(state[key]==='failed')void load(key);};
-  void load('native');void load('regional');
+  // Give the nine-point comparison the first request before the larger grid uses the provider quota.
+  const baseline=load('regional');
+  await Promise.race([baseline,new Promise(resolve=>setTimeout(resolve,1500))]);
+  void load('native');
 }
 void startMap();
