@@ -30,6 +30,7 @@
       <label id="rain-product">Camp<select id="hydro"><option value="rain">Precipitació (mm)</option><option value="snow">Neu (cm)</option></select></label>
       <label id="disagreement-product">On discrepen?<select id="discrepancy"><option value="occurrence">Famílies amb pluja</option><option value="footprint">Contorns de pluja per família</option><option value="timing">Diferència d’arribada · 12 h</option></select></label>
       <label id="wind-product">Camp<select id="wind-kind"><option value="wind">Vent a 10 m</option><option value="gust">Ratxa a 10 m</option></select></label></div>
+      <a id="local-precip" href="./montseny.html" hidden>Explora les cel·les AROME HD del Montseny ↗</a>
       <details class="synoptic-tools"><summary>Capes · vent i isòbares</summary><div>
         <strong id="synoptic-source">Referència GFS</strong>
         <label><input id="wind-arrows" type="checkbox"> Flux de vent a 10 m</label>
@@ -40,7 +41,6 @@
         <form id="place-form"><label>Població o relleu<input id="place" list="places" autocomplete="off"></label><datalist id="places"></datalist><button>Situa al mapa</button></form>
         <button id="save-place">Desa aquest punt</button><select id="favorites" aria-label="Punts desats"><option value="">Punts desats</option></select>
         <button id="share-map">Copia l’enllaç del mapa</button><output id="place-result"></output>
-        <a href="./montseny.html">Pluja i neu · Montseny HD</a>
         <a href="?malla=arome&amp;lat=41.69&amp;lon=2.49&amp;model=AROME+HD&amp;variable=rain">Malla AROME HD · Montseny</a>
       </details>
       <label class="speed-choice">Velocitat<select id="speed"><option value="2000">0,5×</option><option selected value="1000">1×</option><option value="500">2×</option></select></label>

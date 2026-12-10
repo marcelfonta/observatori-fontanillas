@@ -299,6 +299,7 @@ function format(value) {
 }
 function legend() {
   const rain=variable==='rain', wind=variable==='wind', custom=!originalImage() && !joined;
+  el('local-precip').hidden=!rain || joined;
   el('timing-key').hidden=!timing() || radarActive;
   el('radar-key').hidden=true;
   el('product-options').hidden=!custom || (!rain && !wind);
@@ -703,6 +704,7 @@ async function start() {
   });
   function setModeUI(mode) {
     document.body.dataset.mode=mode;
+    el('local-precip').hidden=mode==='radar' || variable!=='rain';
     el('model-pair').hidden=mode!=='models' || el('model').value!=='native-compare';
     for(const name of ['consensus','models','radar']) el('mode-'+name).setAttribute('aria-pressed',String(name===mode));
     el('title').textContent={consensus:'Consens multimodel',models:'Models de previsió',radar:'Radar observat'}[mode];

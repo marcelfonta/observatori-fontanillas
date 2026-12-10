@@ -18,7 +18,7 @@ export function centers(data){
 }
 export function amount(row,field,hour){
   const unit=field==='snowfall'?'cm':'mm';
-  if(row?.hourly_units?.[field]!==unit)return NaN;
+  if(row?.hourly_units?.[field]!==unit || !Array.isArray(row.hourly?.time))return NaN;
   const i=row.hourly.time.indexOf(hour),v=row.hourly[field]?.[i];
   return Number.isFinite(v) && v>=0?v:NaN;
 }
