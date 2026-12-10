@@ -59,11 +59,16 @@ let overlay;
 const cityMarkers = [];
 let displayedCityHour = null;
 let footprintLayer, snowLayer, pin, pointPopup, popupSize, pick=null;
+const pair=()=>[el('left-model').value,el('right-model').value];
+const nativeIds=new Map([['AROME HD','arome'],['ARPEGE Europa','arpege']]);
+const sources=()=>el('model').value==='native-compare'?pair():
+  [el('model').value==='native-arome'?'AROME HD':'ARPEGE Europa'];
+const hasOriginal=()=>native() && sources().every(name=>nativeIds.has(name));
 function sourceAt(location) {
   const choice=el('model').value;
   if(!native()) return choice;
   const left=map.latLngToContainerPoint(location).x<map.getSize().x*Number(el('divider').value)/100;
-  return choice==='native-arome' || (choice==='native-compare' && left) ? 'AROME HD' : 'ARPEGE Europa';
+  return sources()[choice==='native-compare' && !left?1:0];
 }
 const period=()=>!joined && variable==='rain' && !agreement() && !originalImage()?Number(el('period').value):1;
 const field=()=>!joined && variable==='rain' && !agreement() && !originalImage()?el('hydro').value:variable==='wind' && !originalImage()?el('wind-kind').value:variable;
@@ -249,7 +254,7 @@ function showCityValues(hour) {
 
 let synopticLayer, synopticSource, regional, nativeKey='', loadingImage=false;
 const native = () => el('model').value.startsWith('native-');
-const originalImage = () => !joined && native() && !['temperature','pressure'].includes(variable) && el('original-image').checked;
+const originalImage = () => !joined && hasOriginal() && !['temperature','pressure'].includes(variable) && el('original-image').checked;
 const agreement = () => el('model').value==='agreement';
 const palette = () => timing()?'timing':field()==='snow'?'snow':field()==='rain' && period()>1?'rainTotal':agreement() ? ({temperature:'spreadTemperature',wind:'spreadWind',rain:'wetFraction',clouds:'spreadClouds',pressure:'spreadPressure'})[variable] : variable;
 const unit = () => timing()?'h':agreement() && variable==='rain' ? '%' : productUnit();
@@ -300,7 +305,7 @@ function legend() {
   el('rain-product').hidden=el('rain-period').hidden=!rain || agreement();
   el('disagreement-product').hidden=!rain || !agreement();
   el('wind-product').hidden=!wind;
-  el('original-control').hidden=joined || !native() || ['temperature','pressure'].includes(variable);
+  el('original-control').hidden=joined || !hasOriginal() || ['temperature','pressure'].includes(variable);
   if(originalImage()){
     el('legend-title').textContent=MODEL_VARIABLES[variable].label+' · Météo-France';
     el('scale').hidden=true;
@@ -390,25 +395,25 @@ function draw() {
   el('hour').value = index+(joined?radarLength:0);
   el('hour').setAttribute('aria-valuetext',el('valid').textContent);
   if(native()){
-    const key=[model,variable,field(),period(),hour,originalImage()].join('|');
+    const names=sources();
+    const key=[...names,variable,field(),period(),hour,originalImage()].join('|');
     if(key===nativeKey)return;
     nativeKey=key;loadingImage=true;
     el('retry').hidden=true;
-    const name=model==='native-compare'?'AROME i ARPEGE':model.slice(7).toUpperCase();
+    const name=names.join(' i ');
     el('status').textContent='Carregant '+name+' · '+clock.format(valid)+'…';
     el('play').disabled=el('hour').disabled=false;
     el('prev').disabled=index===0;el('next').disabled=index===24;
-    regional.show(model.slice(7),variable,valid.toISOString(),!originalImage()).then(shown=>{
+    regional.show(originalImage()?names.map(n=>nativeIds.get(n)):names,variable,valid.toISOString(),!originalImage()).then(shown=>{
       if(shown && nativeKey===key){
         if(originalImage() && variable==='rain'){
-          const names=model==='native-compare'?['AROME HD','ARPEGE Europa']:[sourceAt(map.getCenter())];
           void Promise.allSettled(MODELS.filter(m=>names.includes(m.name)).map(fetchModel)).then(()=>{
             if(nativeKey===key){refreshSnow(hour);updatePick();}
           });
         }
         el('frame-time').textContent=clock.format(valid);
         synopticLayer.show(hour);
-        showCityValues(hour);
+        showCityValues(hour);updatePick();
         el('frame-time').hidden=false;
         el('curtain').hidden=model!=='native-compare';
         el('status').textContent=name+' · '+productLabel()+(originalImage()?' · imatge original':' · mostreig interpolat');
@@ -484,7 +489,7 @@ function fetchModel(model) {
   return requests.get(model.name);
 }
 async function forecastFrame(name,time,baseVariable) {
-  const model = MODELS.find(item=>item.name === (name==='arome'?'AROME HD':'ARPEGE Europa'));
+  const model = MODELS.find(item=>item.name === name);
   await fetchModel(model);
   const hour = time.slice(0,16);
   const values = datasets.get(model.name)?.map(row=>productReading(row,model,hour,period())?.[field()]);
@@ -602,7 +607,7 @@ async function start() {
   regional=regionalLayer(map,forecastFrame,()=>[coordinates[0],coordinates.at(-1)]);
   function syncSynoptic(){
     const choice=el('model').value;
-    const ref=choice==='native-compare'?'AROME HD':choice==='native-arome'?'AROME HD':choice==='native-arpege'?'ARPEGE Europa':['agreement','combined'].includes(choice)?'GFS':choice;
+    const ref=choice==='native-compare'?pair()[0]:choice==='native-arome'?'AROME HD':choice==='native-arpege'?'ARPEGE Europa':['agreement','combined'].includes(choice)?'GFS':choice;
     el('synoptic-source').textContent='Referència '+ref+(choice==='native-compare'?' · tota la cortina':'');
     if(synopticSource===ref && synopticLayer)return;
     synopticLayer?.remove();synopticSource=ref;
@@ -670,6 +675,24 @@ async function start() {
     if(event.popup===pointPopup){popupSize?.disconnect();pin?.remove();pin=null;pick=null;pointPopup=null;}
   });
   MODELS.forEach(model=>el('local-models').append(new Option(model.name,model.name)));
+  const left=el('left-model'),right=el('right-model');
+  for(const menu of [left,right]) for(const model of MODELS) menu.add(new Option(model.name,model.name));
+  const known=name=>MODELS.some(m=>m.name===name);
+  left.value=known(query.get('esquerra'))?query.get('esquerra'):'AROME HD';
+  right.value=known(query.get('dreta'))?query.get('dreta'):'ARPEGE Europa';
+  if(left.value===right.value)right.value=MODELS.find(m=>m.name!==left.value).name;
+  let previousPair=pair();
+  function labelPair(){
+    const labels=document.querySelectorAll('.curtain-labels span');
+    const names=pair(),value=Number(el('divider').value);
+    labels.forEach((element,i)=>element.textContent=names[i]);
+    el('divider').setAttribute('aria-valuetext',names[0]+' '+value+' %, '+names[1]+' '+(100-value)+' %');
+  }
+  for(const [i,menu] of [left,right].entries())menu.onchange=()=>{
+    if(left.value===right.value)[right,left][i].value=previousPair[i];
+    previousPair=pair();labelPair();switchModel();
+  };
+  labelPair();
   let samples=L.layerGroup([overlay,...markers]);
   samples.addTo(map);
   radar = radarHistory(map,()=>{
@@ -680,9 +703,10 @@ async function start() {
   });
   function setModeUI(mode) {
     document.body.dataset.mode=mode;
+    el('model-pair').hidden=mode!=='models' || el('model').value!=='native-compare';
     for(const name of ['consensus','models','radar']) el('mode-'+name).setAttribute('aria-pressed',String(name===mode));
     el('title').textContent={consensus:'Consens multimodel',models:'Models de previsió',radar:'Radar observat'}[mode];
-    el('mode-help').textContent=detail && mode!=='radar'?'81 cel·les · malla '+(detailStep===.01?'AROME HD a 0,01°':'ARPEGE a 0,1°')+' · cada model conserva la seva resolució.':mode==='radar'?'Precipitació observada · RainViewer':mode==='models'?'Sortides individuals i comparació AROME–ARPEGE.':agreement()?'Dispersió entre famílies per a la mateixa hora.':'Mediana de les famílies de models disponibles.';
+    el('mode-help').textContent=detail && mode!=='radar'?'81 cel·les · malla '+(detailStep===.01?'AROME HD a 0,01°':'ARPEGE a 0,1°')+' · cada model conserva la seva resolució.':mode==='radar'?'Precipitació observada · RainViewer':mode==='models'?'Sortides individuals i comparació de dos models.':agreement()?'Dispersió entre famílies per a la mateixa hora.':'Mediana de les famílies de models disponibles.';
     document.querySelector('.radar-source').hidden=mode!=='radar';
     el('time-ticks').hidden=mode==='radar';
     el('time-label').textContent=mode==='radar'?'Hora d’observació':'Hora de previsió';
@@ -825,7 +849,7 @@ async function start() {
     regional.setSplit(value);
     showCityValues(displayedCityHour);
     el('curtain').style.setProperty('--split',value+'%');
-    event.target.setAttribute('aria-valuetext','AROME '+value+' %, ARPEGE '+(100-value)+' %');
+    labelPair();updatePick();
   };
   el('center').onclick=setExtent;
   el('retry').onclick=()=>{if(radarActive){void openRadar();return;}if(native()){nativeKey='';draw();}else void load();};

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10241a">
+<title>Pluja i neu al Montseny · Fontanillas</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<link rel="stylesheet" href="./montseny.css"><script type="module" src="./montseny.js"></script></head>
+<body><header><a href="./" aria-label="Torna al visor multimodel">← Visor</a><h1>Pluja i neu al Montseny</h1></header>
+<main><div class="controls"><label>Camp<select id="field"><option value="precipitation">Precipitació total · mm</option><option value="snowfall">Neu nova · cm</option></select></label>
+<label>Graella AROME HD<select id="resolution"><option value="native">Cel·les de 0,01°</option><option value="regional">Mostreig regional</option></select></label>
+<label>Punt de consulta<select id="place"><option value="41.69,2.49">Sant Celoni</option><option value="41.777,2.435">Turó de l’Home</option><option value="41.746,2.637">Hostalric</option><option value="">Punt del mapa</option></select></label></div>
+<div class="map-area"><div id="map" aria-label="Mapa de precipitació del Montseny"></div><button id="center" aria-label="Centra el mapa a la cobertura" title="Centra la cobertura">⌖</button>
+<div class="legend"><strong id="units"></strong><div id="colors"></div><div id="ticks"></div></div></div>
+<section aria-label="Previsió horària"><div class="timeline"><button id="play" aria-pressed="false" disabled>Reprodueix</button><input id="hour" type="range" min="0" max="0" value="0" aria-label="Hora de previsió" disabled><time id="valid"></time></div>
+<p id="reading" aria-live="polite"></p><p id="status" role="status">Carregant les cel·les del model…</p><button id="retry" hidden>Reintenta la càrrega</button>
+<a id="radar" href="./?mode=radar&amp;centre=41.73,2.54&amp;zoom=10">Obre el radar observat en aquesta zona ↗</a></section></main>
+</body></html>

@@ -82,3 +82,15 @@ test('Comprovació pública del visor amb fonts reals', async ({page}, info) => 
   await expect(page.locator('[data-visor-view=models]')).toHaveAttribute('aria-current','page');
   expect(problems).toEqual([]);
 });
+
+test('Graella pública del Montseny i valor horari a Sant Celoni',async({page})=>{
+  test.skip(!preview,'Cal una previsualització de Pages');
+  test.setTimeout(180000);
+  await page.setViewportSize({width:390,height:800});
+  const response=await page.goto(new URL('/montseny.html',preview).href,{waitUntil:'domcontentloaded'});
+  expect(response?.ok()).toBeTruthy();
+  await expect(page.locator('#status')).toContainText('768 de 768',{timeout:140000});
+  await expect(page.locator('#reading')).toHaveText(/AROME HD [\d,]+ mm · Regional [\d,]+ mm/,{timeout:30000});
+  await page.selectOption('#field','snowfall');
+  await expect(page.locator('#reading')).toContainText(/AROME HD [\d,]+ cm/);
+});
