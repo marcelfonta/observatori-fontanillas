@@ -11,7 +11,7 @@ export function initHeaderTools(){
   tools.className='header-tools';
   tools.innerHTML=`<form class="header-place-search" role="search" autocomplete="off">
     <label class="sr-only" for="header-place-query">Cerca el teu municipi</label>
-    <span aria-hidden="true">⌕</span>
+    <button class="header-place-trigger" type="button" aria-label="Cerca el teu municipi" aria-controls="header-place-query" data-i18n-label data-i18n-source-label="Cerca el teu municipi"><span aria-hidden="true">⌕</span></button>
     <input id="header-place-query" name="municipi" type="search" role="combobox" minlength="2" maxlength="80" placeholder="Cerca el teu municipi" aria-autocomplete="list" aria-controls="header-place-suggestions" aria-expanded="false" data-i18n-placeholder data-i18n-source-placeholder="Cerca el teu municipi" />
     <div id="header-place-suggestions" class="header-place-suggestions" role="listbox" hidden></div>
   </form>
@@ -22,6 +22,7 @@ export function initHeaderTools(){
 
   const form=tools.querySelector('form');
   const input=tools.querySelector('input');
+  const trigger=tools.querySelector('.header-place-trigger');
   const suggestions=tools.querySelector('.header-place-suggestions');
   const select=tools.querySelector('select');
   let candidates=[];
@@ -38,7 +39,8 @@ export function initHeaderTools(){
   });
   document.addEventListener('observatori:language-change',()=>{select.value=getLanguage();clearTimeout(timer);requestNumber++;render([]);form.classList.remove('is-loading');});
 
-  const close=()=>{clearTimeout(timer);requestNumber++;candidates=[];form.classList.remove('is-loading');suggestions.hidden=true;activeIndex=-1;input.setAttribute('aria-expanded','false');};
+  const close=()=>{clearTimeout(timer);requestNumber++;candidates=[];if(form.contains(document.activeElement))document.activeElement.blur();form.classList.remove('is-loading','is-open');suggestions.hidden=true;activeIndex=-1;input.setAttribute('aria-expanded','false');};
+  trigger.addEventListener('click',()=>{form.classList.add('is-open');input.focus();});
   const focusOption=index=>{
     const options=[...suggestions.querySelectorAll('[role="option"]')];
     if(!options.length)return;
@@ -65,26 +67,29 @@ export function initHeaderTools(){
     clearTimeout(timer);
     const query=input.value.trim();
     const currentRequest=++requestNumber;
-    if(query.length<2){render([]);return;}
+    if(query.length<2){render([]);return [];}
     form.classList.add('is-loading');
     try{
       const items=await searchMunicipalities(query,getLanguage());
-      if(currentRequest===requestNumber)render(items);
+      if(currentRequest===requestNumber){render(items);return items;}
     }catch{if(currentRequest===requestNumber)render([]);}
     finally{if(currentRequest===requestNumber)form.classList.remove('is-loading');}
+    return [];
   };
+  const submitSearch=async()=>{clearTimeout(timer);if(candidates[0])openPlace(candidates[0]);else openPlace((await search())?.[0]);};
 
   input.addEventListener('input',()=>{clearTimeout(timer);requestNumber++;render([]);form.classList.remove('is-loading');timer=setTimeout(search,260);});
   input.addEventListener('keydown',event=>{
     if(event.key==='ArrowDown'&&!suggestions.hidden){event.preventDefault();focusOption(0);}
-    if(event.key==='Escape'){clearTimeout(timer);requestNumber++;form.classList.remove('is-loading');close();}
+    if(event.key==='Escape'){close();input.blur();trigger.focus();}
+    if(event.key==='Enter'){event.preventDefault();submitSearch();}
   });
   suggestions.addEventListener('keydown',event=>{
     if(event.key==='ArrowDown'){event.preventDefault();focusOption(activeIndex+1);}
     if(event.key==='ArrowUp'){event.preventDefault();if(activeIndex<=0)input.focus();else focusOption(activeIndex-1);}
-    if(event.key==='Escape'){close();input.focus();}
+    if(event.key==='Escape'){close();input.blur();trigger.focus();}
   });
   suggestions.addEventListener('click',event=>openPlace(candidates[Number(event.target.closest('[data-place-index]')?.dataset.placeIndex)]));
-  form.addEventListener('submit',event=>{event.preventDefault();clearTimeout(timer);if(candidates[0])openPlace(candidates[0]);else search();});
-  document.addEventListener('click',event=>{if(!tools.contains(event.target))close();});
+  form.addEventListener('submit',event=>{event.preventDefault();submitSearch();});
+  document.addEventListener('click',event=>{if(!form.contains(event.target))close();});
 }

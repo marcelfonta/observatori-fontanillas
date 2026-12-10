@@ -58,7 +58,9 @@ html[data-portal-page] .site-header {
 .header-place-search { position: relative; display: flex; width: clamp(210px, 23vw, 360px); height: 40px; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid rgba(137,214,163,.24); border-radius: 999px; background: rgba(8,25,20,.82); transition: border-color .18s ease, box-shadow .18s ease, width .18s ease; }
 .header-place-search:focus-within { border-color: rgba(137,214,163,.68); box-shadow: 0 0 0 3px rgba(137,214,163,.09); }
 .header-place-search.is-loading::after { position: absolute; right: 11px; width: 12px; height: 12px; border: 2px solid rgba(137,214,163,.2); border-top-color: var(--green); border-radius: 50%; content: ''; animation: header-search-spin .7s linear infinite; }
-.header-place-search > span { flex: none; color: var(--green); font-size: 21px; line-height: 1; transform: rotate(-18deg); }
+.header-place-trigger { display: grid; flex: none; width: 24px; height: 30px; place-items: center; padding: 0; border: 0; background: transparent; color: var(--green); cursor: pointer; }
+.header-place-trigger span { font-size: 21px; line-height: 1; transform: rotate(-18deg); }
+.header-place-trigger:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 6px; }
 .header-place-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: 650 12px/1 var(--font-body); }
 .header-place-search input::placeholder { color: rgba(180,202,192,.72); }
 .header-place-suggestions { position: absolute; z-index: 110; top: calc(100% + 9px); right: 0; left: 0; max-height: min(390px,55vh); overflow-y: auto; border: 1px solid rgba(137,214,163,.38); border-radius: 15px; background: #0b211a; box-shadow: 0 24px 58px rgba(0,0,0,.66); }
@@ -756,12 +758,13 @@ body[data-page="webcams"] #territori { grid-template-columns: 1fr; }
   .has-portal-shell .site-header > .live-pill { display: grid; width: 14px; height: 44px; flex: 0 0 14px; place-items: center; padding: 0; border: 0; background: transparent; }
   .has-portal-shell .site-header > .live-pill :is(b,time) { display: none; }
   .header-tools { position: relative; flex: none; gap: 4px; margin-left: auto; }
-  .header-place-search { width: 40px; padding: 0; justify-content: center; cursor: text; }
-  .header-place-search > span { position: relative; z-index: 1; }
-  .header-place-search input { position: absolute; inset: 0; opacity: 0; cursor: text; }
-  .header-place-search:focus-within { position: fixed; z-index: 120; top: 8px; right: 10px; left: 58px; width: auto; height: 58px; justify-content: flex-start; padding: 0 16px; border-radius: 16px; background: #0b211a; box-shadow: 0 20px 60px rgba(0,0,0,.72); }
-  .header-place-search:focus-within input { position: static; opacity: 1; }
-  .header-place-search:focus-within .header-place-suggestions { top: calc(100% + 7px); }
+  .header-place-search { width: 44px; padding: 0; justify-content: center; }
+  .header-place-trigger { width: 44px; height: 44px; }
+  .header-place-search input { position: absolute; inset: 0; width: 0; opacity: 0; pointer-events: none; }
+  .header-place-search.is-open { position: fixed; z-index: 120; top: 8px; right: 10px; left: 58px; width: auto; min-width: 0; height: 58px; justify-content: flex-start; padding: 0 12px; border-radius: 16px; background: #0b211a; box-shadow: 0 20px 60px rgba(0,0,0,.72); }
+  .header-place-search.is-open .header-place-trigger { flex: none; }
+  .header-place-search.is-open input { position: static; width: 100%; opacity: 1; pointer-events: auto; font-size: 16px; }
+  .header-place-search.is-open .header-place-suggestions { top: calc(100% + 7px); }
   .header-language { height: 40px; padding-inline: 7px; }
   .header-language > span:first-child { display: none; }
   .header-place-search,
@@ -945,6 +948,7 @@ body[data-page="webcams"] #territori { grid-template-columns: 1fr; }
   .has-portal-shell .site-header { gap: 3px; padding-inline: 4px; }
   .has-portal-shell .site-header > .live-pill { display: none; }
   .header-social { gap: 2px; }
+  .header-social > .social-link--tiktok { display: none !important; }
 }
 /* V22.10 · cercador mundial, capes i iconografia meteorològica */
 .municipality-search{position:relative;z-index:4;overflow:visible;isolation:isolate}.municipality-search:focus-within{z-index:40}.municipality-search form{position:relative;z-index:1}.municipality-suggestions{z-index:50;max-height:min(360px,50vh);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}.municipality-result,.municipality-method{position:relative;z-index:1}.municipality-weather-icon{display:block;width:48px;height:48px;flex:none;overflow:visible}.municipality-weather-icon .weather-cloud{fill:#e8f3ef;stroke:#8eb9ae;stroke-width:2}.municipality-weather-icon .weather-sun{fill:#ffd36f;stroke:#f1b94e;stroke-width:2}.municipality-weather-icon .weather-rays{fill:none;stroke:#ffd36f;stroke-width:3;stroke-linecap:round}.municipality-weather-icon .weather-detail,.municipality-weather-icon .weather-rain{fill:none;stroke:#7bc9e5;stroke-width:3;stroke-linecap:round}.municipality-weather-icon .weather-storm{fill:#ffd36f}.municipality-now-reading{display:flex;align-items:center;gap:13px;margin:7px 0}.municipality-now-reading .municipality-weather-icon{width:62px;height:62px}.municipality-now>div .municipality-now-reading strong{margin:0}.municipality-days .municipality-weather-icon{width:44px;height:44px}.municipality-met-days .municipality-weather-icon{width:42px;height:42px}

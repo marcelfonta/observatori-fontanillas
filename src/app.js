@@ -216,6 +216,7 @@ document.addEventListener('observatori:data-tab-change',event=>{
   enableCharts().then(()=>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))));
 });
 initLanguage();
+initHeaderTools();
 initHomeNow();
 initPortal();
 if(ACTIVE_PAGE==='terra')loadRouteFeature(()=>import('./features/earth-observation.js').then(module=>module.initEarthObservation()),'El visor de la Terra');
@@ -223,7 +224,6 @@ if(ACTIVE_PAGE==='avisos')loadRouteFeature(()=>import('./features/estofex-local.
 if(ACTIVE_PAGE==='histories')loadRouteFeature(()=>getWeatherStoriesModule().then(module=>module.initWeatherStories()),'Les històries meteorològiques');
 if(ACTIVE_PAGE==='resums')loadRouteFeature(()=>import('./features/monthly-summaries.js').then(module=>module.initMonthlySummaries()),'Els resums climatològics');
 if(ACTIVE_PAGE==='cel')loadRouteFeature(()=>import('./features/night-sky-viewer.js').then(module=>module.initNightSkyViewer()),'El planetari local');
-initHeaderTools();
 if(ACTIVE_PAGE==='llarg-termini')loadRouteFeature(()=>import('./features/seasonal-outlook.js').then(module=>module.initSeasonalOutlook()),'La previsió estacional');
 if(['estacio','centre-dades'].includes(document.body.dataset.page))initStationRecords(fetchStationRecords);
 if(document.body.dataset.page==='inici')initWhenVisible('.metrics-grid',enableCharts,'0px 0px');
