@@ -1,0 +1,26 @@
+{
+  "startedAt": "2026-12-11T01:37:09.100Z",
+  "finishedAt": "2026-12-11T01:37:11.055Z",
+  "policy": {
+    "issuePolicy": "fonta-first-prospective-08-18z-v2",
+    "run": "2026-12-11T00:00",
+    "targetDate": "2026-12-12",
+    "maxRequests": 3,
+    "retries": 0
+  },
+  "results": [
+    {
+      "model": "ecmwf_ifs025",
+      "error": "HTTP 400"
+    },
+    {
+      "model": "icon_eu",
+      "error": "HTTP 400"
+    },
+    {
+      "model": "meteofrance_arome_france",
+      "error": "HTTP 400"
+    }
+  ],
+  "activated": false
+}
