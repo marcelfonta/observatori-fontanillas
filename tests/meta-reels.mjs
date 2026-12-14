@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { facebookVideoPublicationState } from '../worker/index.js';
+import { facebookVideoPublicationState, publicMetaReelRun } from '../worker/index.js';
 
 const worker = await readFile(new URL('../worker/index.js', import.meta.url), 'utf8');
 const admin = await readFile(new URL('../src/features/admin.js', import.meta.url), 'utf8');
@@ -20,6 +20,13 @@ assert.equal(facebookVideoPublicationState({ status:{ publishing_phase:{ status:
 assert.equal(facebookVideoPublicationState({ status:{ publishing_phase:{ status:'not_started' } } }), 'pending');
 assert.equal(facebookVideoPublicationState({ status:{ publishing_phase:{ status:'failed' } } }), 'failed');
 assert.equal(facebookVideoPublicationState({}), 'pending');
+
+const visibleRun=publicMetaReelRun({status:'down',last_checked_at:'2026-12-14T07:00:00Z',detail:JSON.stringify({localDate:'2026-12-14',slot:'morning',outcomes:[{channel:'instagram',ok:false,pending:true,reelContainerId:'123',error:'Encara processa'}, {channel:'facebook',ok:false,responseCode:400,metaCode:100,responseContentType:'application/json',facebookReelUploadUrl:'https://rupload.facebook.com/private',error:'Error https://example.com/?sig=secret'}]})});
+assert.equal(visibleRun.outcomes[0].reelContainerId,'123');
+assert.equal(visibleRun.outcomes[1].metaCode,100);
+assert.equal(visibleRun.outcomes[1].responseContentType,'application/json');
+assert.ok(!JSON.stringify(visibleRun).includes('rupload.facebook.com'));
+assert.ok(!JSON.stringify(visibleRun).includes('secret'));
 
 assert.match(worker, /request\.method === 'HEAD'/, 'La URL temporal ha d’acceptar comprovacions HEAD de Meta.');
 assert.match(worker, /Content-Length/, 'La URL temporal ha de facilitar la mida del vídeo quan R2 la coneix.');

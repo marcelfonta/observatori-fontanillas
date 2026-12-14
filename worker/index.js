@@ -808,6 +808,25 @@ function monitorPayload(row) {
   return { status:row.status, checkedAt:row.last_checked_at, successAt:row.last_success_at, failureAt:row.last_failure_at, detail };
 }
 
+export function publicMetaReelRun(row) {
+  if (!row) return null;
+  const parsed = monitorPayload(row);
+  const detail = parsed?.detail && typeof parsed.detail === 'object' ? parsed.detail : {};
+  return {
+    status:parsed.status, checkedAt:parsed.checkedAt,
+    localDate:detail.localDate || null, slot:detail.slot || null,
+    outcomes:(Array.isArray(detail.outcomes) ? detail.outcomes : []).map(item => ({
+      channel:item.channel, ok:Boolean(item.ok), pending:Boolean(item.pending),
+      remoteId:item.remoteId || null, reelContainerId:item.reelContainerId || null,
+      facebookReelStage:item.facebookReelStage || null,
+      responseCode:item.responseCode || null,
+      metaCode:item.metaCode || null, metaSubcode:item.metaSubcode || null,
+      responseContentType:item.responseContentType || null,
+      error:item.error ? cleanText(item.error,500).replace(/https?:\/\/\S+/gi,'[URL oculta]').replace(/(?:access_token|sig)=[^\s&]+/gi,'[credencial oculta]') : null,
+    })),
+  };
+}
+
 async function adminOperationsSummary(env) {
   if (!(await ensureOperationsSchema(env))) return { enabled:false };
   const monthPrefix=localIsoDate().slice(0,7);
@@ -820,7 +839,7 @@ async function adminOperationsSummary(env) {
        OR service_key LIKE 'environment:%'
        OR service_key LIKE 'buffer-tiktok:%'
        OR service_key LIKE 'buffer-x:%'
-       OR service_key IN (?,?)`).bind(youtubeShortRunKey(localIsoDate(),'mati'),youtubeShortRunKey(localIsoDate(),'vespre')).all();
+       OR service_key IN (?,?,?,?)`).bind(youtubeShortRunKey(localIsoDate(),'mati'),youtubeShortRunKey(localIsoDate(),'vespre'),socialReelRunKey(localIsoDate(),'morning'),socialReelRunKey(localIsoDate(),'evening')).all();
   const rows = result?.results || [];
   const states = Object.fromEntries(rows.map(row => [row.service_key, monitorPayload(row)]));
   const preflightRow = rows
@@ -841,6 +860,7 @@ async function adminOperationsSummary(env) {
   const meteocatUsage=await env.DB.prepare("SELECT COUNT(*) AS total FROM monitor_state WHERE service_key LIKE ?")
     .bind(`meteocat-alert-poll:${monthPrefix}-%`).first();
   return { enabled:true, scheduler:states.scheduler || null, push:states['push-alert'] || null, social:states['social-automatic'] || null, periodicSocial:states['social-periodic'] || null, environmental, preflight:monitorPayload(preflightRow), youtube:states['youtube-shorts-scheduler'] || null, bufferTikTok:monitorPayload(bufferRow), bufferTikTokDiagnostics:states['buffer-tiktok-diagnostics'] || null, bufferTikTokTest:states['buffer-tiktok-test'] || null, bufferX:monitorPayload(bufferXRow), metaVideo:states['meta-video-automatic'] || null,
+    metaReelSlots:['morning','evening'].map(slot=>publicMetaReelRun(rows.find(row=>row.service_key===socialReelRunKey(localIsoDate(),slot)))),
     youtubeSlots:['mati','vespre'].map(slot=>{
       const localDate=localIsoDate();
       const row=rows.find(row=>row.service_key===youtubeShortRunKey(localDate,slot));
@@ -6245,7 +6265,7 @@ async function uploadFacebookHostedReel(uploadUrl, videoUrl, accessToken) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload.error || payload.success === false) {
     const message = cleanText(payload.error?.message || `Facebook no ha pogut pujar el vídeo (${response.status}).`, 500);
-    throw Object.assign(new Error(message), { status:502, responseCode:response.status, metaCode:payload.error?.code || null });
+    throw Object.assign(new Error(message), { status:502, responseCode:response.status, responseContentType:cleanText(response.headers.get('content-type'),80), metaCode:payload.error?.code || null, metaSubcode:payload.error?.error_subcode || null });
   }
   return { payload, responseCode:response.status };
 }
@@ -6468,6 +6488,7 @@ async function publishSocialReelsForSlot(env, localDate, slot, { force=false } =
         facebookReelUploadUrl:cleanText(error.facebookReelUploadUrl,1000)||undefined,
         facebookReelStage:cleanText(error.facebookReelStage,40)||undefined,
         error:cleanText(error.message, 500), responseCode:error.responseCode || null,
+        responseContentType:error.responseContentType || null, metaCode:error.metaCode || null, metaSubcode:error.metaSubcode || null,
       });
     }
   }

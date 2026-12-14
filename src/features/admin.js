@@ -186,7 +186,9 @@ function renderOperations(operations={},schedule={}){
   text('admin-push-recipients',push?.detail?.sent?formatNumber(push.detail.recipients):push?.detail?.reason==='not_configured'?'No configurat':'—');
   text('admin-youtube-schedule',`${schedule.youtube||'06:05,19:45'} · ${schedule.timeZone||'Europe/Madrid'}`);
   text('admin-youtube-operation',youtube?.checkedAt?`${publicationState(youtube).label} · ${formatDate(youtube.checkedAt)}`:'Pendent del primer disparador');
-  text('admin-meta-video-operation',metaVideo?.checkedAt?`${metaVideo.status==='healthy'?'Completada':metaVideo.status==='degraded'?'Processant':'Error'} · ${formatDate(metaVideo.checkedAt)}`:schedule.metaVideoEnabled?`Activada · ${schedule.metaVideo||'06:45,20:30'}`:'Automatització desactivada');
+  const morningReel=operations.metaReelSlots?.find(item=>item?.slot==='morning');
+  const reelDetails=morningReel?.outcomes?.map(item=>`${item.channel==='instagram'?'Instagram':'Facebook'}: ${item.ok?'acceptat':item.pending?'processant':`error ${item.responseCode||''} ${item.metaCode?`(Meta ${item.metaCode}${item.metaSubcode?`/${item.metaSubcode}`:''})`:''} ${item.error||''}`.trim()}`).join(' · ');
+  text('admin-meta-video-operation',`${metaVideo?.checkedAt?`${metaVideo.status==='healthy'?'Completada':metaVideo.status==='degraded'?'Processant':'Error'} · ${formatDate(metaVideo.checkedAt)}`:schedule.metaVideoEnabled?`Activada · ${schedule.metaVideo||'06:45,20:30'}`:'Automatització desactivada'}${reelDetails?` · Reel matí ${formatDate(morningReel.checkedAt)}: ${reelDetails}`:''}`);
   const meteocat=operations.meteocat;const quota=meteocat?.quota;
   text('admin-meteocat-operation',quota?`${quota.registeredByWorker}/${quota.monthlyLimit} consultes registrades · màxim planificat ${quota.plannedMaximum} · ${meteocat.lastPoll?.checkedAt?formatDate(meteocat.lastPoll.checkedAt):'pendent'}`:'Pendent de dades de quota');
   text('admin-buffer-diagnostics',bufferDiagnostics?.checkedAt?`${bufferDiagnostics.status==='healthy'?'Correcta':'Error'} · ${formatDate(bufferDiagnostics.checkedAt)}`:'Pendent de comprovació');
@@ -207,7 +209,7 @@ async function adminApi(path,{method='GET',body}={}){
   const response=await fetch(`${CONFIG.apiUrl}${path}`,{method,headers:{Authorization:`Bearer ${token}`,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
   const payload=await response.json().catch(()=>({error:'Resposta no vàlida'}));
   if(response.status===401){sessionStorage.removeItem(TOKEN_KEY);token='';showLogin('La sessió ha caducat o la clau no és correcta.',true);throw new Error('Sessió no autoritzada');}
-  if(!response.ok)throw new Error(payload.error||`Error ${response.status}`);
+  if(!response.ok){const error=new Error(payload.error||`Error ${response.status}`);error.outcomes=payload.outcomes;throw error;}
   return payload;
 }
 function cameraTimelapseFeedback(message,state='ok'){
@@ -286,7 +288,7 @@ async function runSocialReelTest(slot){
   if(!window.confirm(`Vols publicar ara el Short del ${label} com a Reel a Instagram i Facebook? És una prova real i no es podrà repetir automàticament.`))return;
   button.disabled=true;button.textContent='Publicant Reels…';socialFeedback(`Enviant la prova de Reels del ${label} a Instagram i Facebook…`,'warning');
   try{const payload=await adminApi('/admin/social-reels/test',{method:'POST',body:{slot}});const channels=(payload.outcomes||[]).filter(item=>item.ok).map(item=>item.channel);socialFeedback(`Prova completada: ${channels.join(' i ')} han acceptat el Reel. Ara comprova visualment les dues publicacions.`, 'ok');await fetchStatus({skipDrafts:true});}
-  catch(error){socialFeedback(`La prova de Reels no s’ha completat: ${error.message}`,'error');recordIncident('Prova de Reels',error.message);}
+  catch(error){const details=(error.outcomes||[]).map(item=>`${item.channel}: ${item.ok?'acceptat':item.pending?'processant':`error ${item.responseCode||''} ${item.error||''}`.trim()}`).join(' · ');socialFeedback(`La prova de Reels no s’ha completat: ${error.message}${details?` · ${details}`:''}`,'error');recordIncident('Prova de Reels',error.message);await fetchStatus({skipDrafts:true});}
   finally{button.disabled=false;button.textContent=`Provar Reels del ${label}`;}
 }
 async function runSocialStoryTest(slot){
