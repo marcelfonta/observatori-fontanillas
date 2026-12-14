@@ -47,6 +47,7 @@ jobs:
           node scripts/social-production.mjs
           node scripts/youtube-music.mjs
           node scripts/social-pilot/render.mjs --production
+          node scripts/check-meta-video.mjs build/youtube-short/short.mp4
           node scripts/social-production-preview.mjs
           ffprobe -v error -show_entries format=duration,size -of json build/youtube-short/short.mp4
       - uses: actions/upload-artifact@v7

@@ -116,7 +116,7 @@ if(lunar){
 const report={version:environment?5:lunar?3:v2?2:1,environment:data.environment?.selection,secondaryUv:data.environment?.secondaryUv,moon:data.moon,date:data.date,capturedAt:data.capturedAt,resolution:'1080x1920',duration:30,scenes:6,safeTextBounds:{left:76,right:946,top:185,bottom:1710},syntheticStressCases:stressCases,pageErrors:errors,publishing:false};
 if(errors.length)throw Error(errors.join('\n'));
 if(!process.argv.includes('--stills')){
- const ff=spawn('ffmpeg',['-y','-hide_banner','-loglevel','warning','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','pipe:0','-i',resolve(root,'music.wav'),'-map','0:v:0','-map','1:a:0','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-af','afade=t=in:st=0:d=0.8,afade=t=out:st=28.8:d=1.2','-t','30','-movflags','+faststart',resolve(output,production?'short.mp4':'meteo-fontanillas-pilot.mp4')],{stdio:['pipe','inherit','inherit']});
+ const ff=spawn('ffmpeg',['-y','-hide_banner','-loglevel','warning','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','pipe:0','-i',resolve(root,'music.wav'),'-map','0:v:0','-map','1:a:0','-vf','scale=in_range=full:out_range=limited,format=yuv420p','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-ar','48000','-b:a','128k','-af','afade=t=in:st=0:d=0.8,afade=t=out:st=28.8:d=1.2','-t','30','-movflags','+faststart',resolve(output,production?'short.mp4':'meteo-fontanillas-pilot.mp4')],{stdio:['pipe','inherit','inherit']});
  encoder=ff;
  const done=once(ff,'close');
  for(let f=0;f<900;f++){
