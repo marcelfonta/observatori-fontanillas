@@ -4,6 +4,7 @@
 
 - El panell administratiu mostra l'estat desat de cada canal del Reel del matí, inclòs l'intent manual, sense exposar l'URL de pujada de Facebook ni signatures de vídeo.
 - Els errors de pujada de Facebook conserven el codi i subcodi de Meta i el tipus de resposta per distingir una resposta de l'API d'un error de la passarel·la. Cap d'aquests canvis inicia una publicació nova.
+- Un control privat consulta l'estat actual dels identificadors ja existents directament a Meta, sense crear ni publicar cap Reel.
 
 ## 2026-12-10 — Auditoria de la web mòbil
 

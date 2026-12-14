@@ -34,5 +34,8 @@ assert.match(admin, /runSocialReelTest/, 'El panell ha de demanar una prova expl
 assert.match(admin, /window\.confirm\(`Vols publicar ara el Short/, 'La prova ha de requerir confirmació humana.');
 assert.match(page, /admin-social-reels-morning/, 'Falta el botó de prova del matí.');
 assert.match(page, /admin-social-reels-evening/, 'Falta el botó de prova del vespre.');
+assert.match(page, /admin-social-reels-inspect-morning/, 'Falta la consulta de només lectura del matí.');
+assert.match(worker, /adminSocialReelInspect/, 'Falta la inspecció de Meta de només lectura.');
+assert.match(worker, /\/admin\/social-reels\/inspect/, 'Falta la ruta privada d’inspecció.');
 
 console.log('Flux de Reels manual i protegit: correcte');
