@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 — Perfil i recuperació dels Reels d'Instagram
+
+- El fitxer real del Short del matí tenia AAC a 44,1 kHz i 192 kb/s i vídeo de rang complet; l'exportació ara usa AAC a 48 kHz i 128 kb/s i vídeo BT.709 de rang limitat.
+- El workflow comprova el fitxer amb `ffprobe` abans de desar-lo al Worker. Els enllaços temporals per a Meta duren quatre hores durant el processament, continuen signats i no es mostren al panell.
+- Quan un contenidor d'Instagram falla definitivament, se'n conserva l'identificador i l'estat terminal. Una recuperació manual posterior pot crear un contenidor nou, mentre els canals acceptats es reutilitzen.
+
 ## 2026-12-14 — Diagnòstic de la publicació de Reels
 
 - El panell administratiu mostra l'estat desat de cada canal del Reel del matí, inclòs l'intent manual, sense exposar l'URL de pujada de Facebook ni signatures de vídeo.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { facebookVideoPublicationState, publicMetaReelRun } from '../worker/index.js';
+import { facebookVideoPublicationState, publicMetaReelRun, checkInstagramReel } from '../worker/index.js';
 
 const worker = await readFile(new URL('../worker/index.js', import.meta.url), 'utf8');
 const admin = await readFile(new URL('../src/features/admin.js', import.meta.url), 'utf8');
@@ -9,7 +9,7 @@ const page = await readFile(new URL('../administracio.html', import.meta.url), '
 for (const token of [
   'publishInstagramReel', 'publishFacebookReel', 'media_type:\'REELS\'',
   '/video_reels', 'social-reels:', 'adminSocialReelTest',
-  '/admin/social-reels/test', 'SOCIAL_REEL_SLOT', 'socialVideoUrl(key, env, 3600)',
+  '/admin/social-reels/test', 'SOCIAL_REEL_SLOT', 'socialVideoUrl(key, env, META_VIDEO_LINK_LIFETIME_SECONDS)',
   'uploadFacebookHostedReel', "upload_phase:'start'", "upload_phase:'finish'",
   'file_url:videoUrl', 'checkInstagramReel', 'reelContainerId', 'previousSocialReelOutcomes',
   'claimMetaVideoRun', 'facebookReelVideoId', 'facebookReelUploadUrl', 'facebookReelStage',
@@ -28,7 +28,14 @@ assert.equal(visibleRun.outcomes[1].responseContentType,'application/json');
 assert.ok(!JSON.stringify(visibleRun).includes('rupload.facebook.com'));
 assert.ok(!JSON.stringify(visibleRun).includes('secret'));
 
+const originalFetch=globalThis.fetch;
+try {
+  globalThis.fetch=async()=>new Response(JSON.stringify({status_code:'ERROR',status:'Media upload has failed with error code 2207085'}),{status:200,headers:{'Content-Type':'application/json'}});
+  await assert.rejects(checkInstagramReel('existing-container','test-token',{}),error=>error.reelContainerId==='existing-container'&&error.terminal===true);
+} finally { globalThis.fetch=originalFetch; }
+
 assert.match(worker, /request\.method === 'HEAD'/, 'La URL temporal ha d’acceptar comprovacions HEAD de Meta.');
+assert.match(worker, /META_VIDEO_LINK_LIFETIME_SECONDS = 4 \* 60 \* 60/, 'El vídeo ha de continuar disponible durant el processament de Meta.');
 assert.match(worker, /Content-Length/, 'La URL temporal ha de facilitar la mida del vídeo quan R2 la coneix.');
 assert.match(admin, /runSocialReelTest/, 'El panell ha de demanar una prova explícita.');
 assert.match(admin, /window\.confirm\(`Vols publicar ara el Short/, 'La prova ha de requerir confirmació humana.');

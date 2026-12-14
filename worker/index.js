@@ -15,6 +15,7 @@ import { meteofranceMap, meteofranceModels, meteofranceStagingValidation } from 
 
 const STATION_ID = "ISANTC198";
 const WORKER_VERSION = "22.42.17";
+const META_VIDEO_LINK_LIFETIME_SECONDS = 4 * 60 * 60;
 const WORKER_BUILT = "2026-10-21";
 const TIME_ZONE = "Europe/Madrid";
 const MADRID_TIMESTAMP_FORMATTER = new Intl.DateTimeFormat("en-CA", {
@@ -816,7 +817,7 @@ export function publicMetaReelRun(row) {
     status:parsed.status, checkedAt:parsed.checkedAt,
     localDate:detail.localDate || null, slot:detail.slot || null,
     outcomes:(Array.isArray(detail.outcomes) ? detail.outcomes : []).map(item => ({
-      channel:item.channel, ok:Boolean(item.ok), pending:Boolean(item.pending),
+      channel:item.channel, ok:Boolean(item.ok), pending:Boolean(item.pending), terminal:Boolean(item.terminal),
       remoteId:item.remoteId || null, reelContainerId:item.reelContainerId || null,
       facebookReelStage:item.facebookReelStage || null,
       responseCode:item.responseCode || null,
@@ -4231,7 +4232,7 @@ async function validateBufferStoredAsset(env, key, expectedType, maxBytes) {
 async function socialVideoUrl(key, env, lifetimeSeconds = 1800) {
   const safeKey = socialVideoKey(key);
   if (!safeKey) throw new Error('La clau del vídeo social no és vàlida.');
-  const seconds = Math.min(3600, Math.max(60, Number(lifetimeSeconds) || 1800));
+  const seconds = Math.min(META_VIDEO_LINK_LIFETIME_SECONDS, Math.max(60, Number(lifetimeSeconds) || 1800));
   const expires = Math.floor(Date.now() / 1000) + seconds;
   const signature = await socialVideoSignature(safeKey, expires, env);
   return `${publicWorkerBaseUrl(env)}/social-video/${safeKey}?expires=${expires}&sig=${signature}`;
@@ -4241,7 +4242,7 @@ async function serveSocialVideo(request, env, key, url) {
   if (!env.SOCIAL_VIDEO_BUCKET) return json({ error:'L’emmagatzematge temporal de vídeo encara no està configurat.' }, 503, 'no-store');
   const safeKey = socialVideoKey(key);
   const expires = Number(url.searchParams.get('expires'));
-  if (!safeKey || !Number.isSafeInteger(expires) || expires < Math.floor(Date.now() / 1000) || expires > Math.floor(Date.now() / 1000) + 3600) {
+  if (!safeKey || !Number.isSafeInteger(expires) || expires < Math.floor(Date.now() / 1000) || expires > Math.floor(Date.now() / 1000) + META_VIDEO_LINK_LIFETIME_SECONDS) {
     return json({ error:'L’enllaç temporal del vídeo no és vàlid o ha caducat.' }, 403, 'no-store');
   }
   const expected = await socialVideoSignature(safeKey, expires, env);
@@ -6208,7 +6209,7 @@ async function socialReelCaption(localDate, slot) {
   return `${summary||fallback}\n\n🎥 Mira les dades reals, l’evolució i la previsió completa.\n📍 Observatori Meteo Fontanillas · Sant Celoni\n🔗 https://meteo.fontanillas.cat/\n\n#MeteoFontanillas #SantCeloni #BaixMontseny #ElTemps #MeteoCatalunya`;
 }
 
-async function checkInstagramReel(containerId, accessToken, env) {
+export async function checkInstagramReel(containerId, accessToken, env) {
   const status = await metaGraphRequest(env, containerId, {
     accessToken,
     params:{ fields:'status_code,status' },
@@ -6218,7 +6219,7 @@ async function checkInstagramReel(containerId, accessToken, env) {
   if (statusCode === 'FINISHED') return status;
   if (statusCode === 'PUBLISHED') return { ...status, alreadyPublished:true };
   if (statusCode === 'ERROR' || statusCode === 'EXPIRED') {
-    throw Object.assign(new Error(detail || 'Instagram no ha pogut processar el Reel.'), { status:502, responseCode:status.responseCode });
+    throw Object.assign(new Error(detail || 'Instagram no ha pogut processar el Reel.'), { status:502, responseCode:status.responseCode, reelContainerId:containerId, terminal:true });
   }
   // Meta recommends polling containers at most once per minute. Returning the
   // pending container lets the explicit manual test resume it later without
@@ -6242,13 +6243,17 @@ async function publishInstagramReel({ videoUrl, caption, containerId='' }, env) 
     createdResponseCode = created.responseCode;
     if (!reelContainerId) throw Object.assign(new Error('Instagram no ha pogut preparar el Reel.'), { status:502, responseCode:created.responseCode });
   }
-  const state = await checkInstagramReel(reelContainerId, assets.pageToken, env);
-  if (state.alreadyPublished) return { remoteId:reelContainerId, responseCode:state.responseCode, alreadyPublished:true };
-  const published = await metaGraphRequest(env, `${assets.instagramId}/media_publish`, {
-    method:'POST', accessToken:assets.pageToken, params:{ creation_id:reelContainerId },
-  });
-  if (!published.payload.id) throw Object.assign(new Error('Instagram no ha retornat l’identificador del Reel.'), { status:502, responseCode:published.responseCode });
-  return { remoteId:String(published.payload.id), reelContainerId, stage:'accepted', responseCode:published.responseCode || createdResponseCode };
+  try {
+    const state = await checkInstagramReel(reelContainerId, assets.pageToken, env);
+    if (state.alreadyPublished) return { remoteId:reelContainerId, responseCode:state.responseCode, alreadyPublished:true };
+    const published = await metaGraphRequest(env, `${assets.instagramId}/media_publish`, {
+      method:'POST', accessToken:assets.pageToken, params:{ creation_id:reelContainerId },
+    });
+    if (!published.payload.id) throw Object.assign(new Error('Instagram no ha retornat l’identificador del Reel.'), { status:502, responseCode:published.responseCode });
+    return { remoteId:String(published.payload.id), reelContainerId, stage:'accepted', responseCode:published.responseCode || createdResponseCode };
+  } catch (error) {
+    throw Object.assign(error,{reelContainerId});
+  }
 }
 
 async function uploadFacebookHostedReel(uploadUrl, videoUrl, accessToken) {
@@ -6484,7 +6489,7 @@ async function publishSocialReelsForSlot(env, localDate, slot, { force=false } =
     await recordOperationalState(env, serviceKey, 'down', { localDate, slot, outcomes:previousOutcomes, error });
     return { ok:false, status:409, error, outcomes:previousOutcomes, retryable:true };
   }
-  const payload = { videoUrl:await socialVideoUrl(key, env, 3600), caption:await socialReelCaption(localDate, slot) };
+  const payload = { videoUrl:await socialVideoUrl(key, env, META_VIDEO_LINK_LIFETIME_SECONDS), caption:await socialReelCaption(localDate, slot) };
   if(!await claimMetaVideoRun(env,serviceKey,localDate,slot,previousOutcomes)){
     const current=await env.DB.prepare('SELECT status,detail FROM monitor_state WHERE service_key = ?').bind(serviceKey).first();
     const outcomes=previousSocialReelOutcomes(current?.detail);
@@ -6500,7 +6505,7 @@ async function publishSocialReelsForSlot(env, localDate, slot, { force=false } =
     }
     try {
       const result = await publisher(channel === 'instagram'
-        ? { ...payload, containerId:previousOutcome?.reelContainerId || '' }
+        ? { ...payload, containerId:force && previousOutcome?.terminal ? '' : previousOutcome?.reelContainerId || '' }
         : {
             ...payload,
             videoId:previousOutcome?.facebookReelVideoId || '',
@@ -6510,7 +6515,7 @@ async function publishSocialReelsForSlot(env, localDate, slot, { force=false } =
       outcomes.push({ channel, ok:true, remoteId:result.remoteId });
     } catch (error) {
       outcomes.push({
-        channel, ok:false, pending:Boolean(error.pending), reelContainerId:cleanText(error.reelContainerId, 100) || undefined,
+        channel, ok:false, pending:Boolean(error.pending), terminal:Boolean(error.terminal), reelContainerId:cleanText(error.reelContainerId, 100) || undefined,
         facebookReelVideoId:cleanText(error.facebookReelVideoId,100)||undefined,
         facebookReelUploadUrl:cleanText(error.facebookReelUploadUrl,1000)||undefined,
         facebookReelStage:cleanText(error.facebookReelStage,40)||undefined,
@@ -6561,7 +6566,7 @@ async function publishSocialStoriesForSlot(env, localDate, slot, { force=false }
     await recordOperationalState(env, serviceKey, 'down', { localDate, slot, outcomes:previousOutcomes, error });
     return { ok:false, status:409, error, outcomes:previousOutcomes, retryable:true };
   }
-  const payload = { videoUrl:await socialVideoUrl(key, env, 3600) };
+  const payload = { videoUrl:await socialVideoUrl(key, env, META_VIDEO_LINK_LIFETIME_SECONDS) };
   if(!await claimMetaVideoRun(env,serviceKey,localDate,slot,previousOutcomes)){
     const current=await env.DB.prepare('SELECT status,detail FROM monitor_state WHERE service_key = ?').bind(serviceKey).first();
     const outcomes=previousSocialReelOutcomes(current?.detail);
