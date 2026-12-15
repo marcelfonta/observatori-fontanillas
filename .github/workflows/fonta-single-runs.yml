@@ -3,7 +3,10 @@ name: Fonta · Single Runs horaris (pilot separat)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '20 8 * * *'
+    - cron: '20 10 * * *'
+    - cron: '20 12 * * *'
+    - cron: '20 14 * * *'
+    - cron: '20 16 * * *'
 
 permissions:
   contents: write
@@ -31,10 +34,12 @@ jobs:
         continue-on-error: true
         run: node scripts/fonta/collect-single-runs.mjs build/fonta-data/single-runs
       - name: Compara només hores aparellades i publica un informe separat
+        if: steps.collect.outputs.skipped != 'true'
         id: report
         continue-on-error: true
         run: node scripts/fonta/hourly-report.mjs build/fonta-data build/fonta-data/single-runs build/fonta-data/single-runs-status.json
       - name: Conserva també les proves incompletes; no toca status.json ni captures v1
+        if: steps.collect.outputs.skipped != 'true'
         shell: bash
         run: |
           set -euo pipefail
