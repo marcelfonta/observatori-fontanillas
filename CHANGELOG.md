@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-15: el pilot Single Runs de Fonta ignora les execucions de GitHub que arribin fora de la finestra prospectiva i disposa de quatre oportunitats diürnes; cap dia omès consumeix consultes o arxiu.
+
 ## 2026-12-14 — Perfil i recuperació dels Reels d'Instagram
 
 - El fitxer real del Short del matí tenia AAC a 44,1 kHz i 192 kb/s i vídeo de rang complet; l'exportació ara usa AAC a 48 kHz i 128 kb/s i vídeo BT.709 de rang limitat.
