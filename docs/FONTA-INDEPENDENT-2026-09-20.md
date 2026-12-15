@@ -97,17 +97,19 @@ Protocol `fonta-hourly-nearest-150s-v1`:
   hores incompatibles en canvis de fus. No acredita millora regional ni holdout.
 
 Workflow nou `fonta-single-runs.yml`, **desactivat per defecte**. Després de
-merge i autorització: `FONTA_SINGLE_RUNS_ENABLED=true`. Una execució/dia a
-08:20 UTC (10:20 a l'estiu, 09:20 a l'hivern), màxim tres GET, sense reintents,
-8 minuts de job, 90 dies i 25 MiB d'originals v2 amb reserva conservadora.
-Una captura parcial del mateix dia no es repeteix; queda visible com a degradada.
-Si GitHub arriba fora de la finestra, es conserva però s'exclou de puntuacions.
+merge i autorització: `FONTA_SINGLE_RUNS_ENABLED=true`. Quatre oportunitats diàries a
+10:20, 12:20, 14:20 i 16:20 UTC; la primera que arribi dins de 08:00–18:00 UTC
+fa com a màxim tres GET. Les altres reutilitzen el dia sense repetir cap consulta.
+No hi ha reintents d'una captura parcial: queda visible com a degradada.
+Una execució que arribi fora de la finestra s'omet sense crear el directori
+del dia ni consultar Open-Meteo. El job manté el límit de 8 minuts, 90 dies
+i 25 MiB d'originals v2 amb reserva conservadora.
 
 Es desa a `fonta-data/single-runs/` i `single-runs-status.json`. Reutilitza les
 observacions originals ja capturades pel pilot: **zero consultes addicionals
 d'històric/D1**. Comparteix la concurrència amb v1 per no competir en Git.
 No canvia `status.json`, l'algoritme 0.1.0, les cinc consultes del collector v1
-ni la web. El total nou seria tres peticions/dia i un job curt addicionals;
+ni la web. El total nou continua sent com a màxim tres peticions/dia, amb quatre jobs curts programats;
 cal revisar quota d'Actions i del proveïdor abans d'activar.
 
 ### Proves reals, 20/09 a les 13:30 UTC
