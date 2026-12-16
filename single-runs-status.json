@@ -1,11 +1,11 @@
 {
   "schema": 2,
   "protocol": "fonta-hourly-nearest-150s-v1",
-  "generatedAt": "2026-12-15T05:16:03.608Z",
+  "generatedAt": "2026-12-16T03:46:22.518Z",
   "station": "ISANTC198",
   "forecastDays": 59,
   "pairedDays": 48,
-  "excludedGroups": 24,
+  "excludedGroups": 25,
   "scores": {
     "ecmwf_ifs025": {
       "hourly": {
