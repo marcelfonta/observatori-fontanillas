@@ -2,15 +2,15 @@
   "schema": 1,
   "kind": "fonta-xema-public-status",
   "policy": "fonta-xema-daily-regional-shadow-v1",
-  "publishedAt": "2026-12-17T15:20:55.880Z",
+  "publishedAt": "2026-12-18T15:17:02.834Z",
   "mode": "regional-shadow",
   "productionEnabled": false,
   "promotionAllowed": false,
   "source": "Generalitat de Catalunya · Servei Meteorològic de Catalunya (Meteocat)",
   "terms": "https://www.meteo.cat/wpweb/avis-legal/",
   "progress": {
-    "captureCount": 74,
-    "pairedStationDays": 382,
+    "captureCount": 75,
+    "pairedStationDays": 388,
     "status": "contrasting"
   },
   "stations": [
