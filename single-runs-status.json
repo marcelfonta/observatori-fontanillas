@@ -1,9 +1,9 @@
 {
   "schema": 2,
   "protocol": "fonta-hourly-nearest-150s-v1",
-  "generatedAt": "2026-12-19T14:15:35.990Z",
+  "generatedAt": "2026-12-20T14:36:32.474Z",
   "station": "ISANTC198",
-  "forecastDays": 62,
+  "forecastDays": 63,
   "pairedDays": 48,
   "excludedGroups": 25,
   "scores": {
@@ -2654,6 +2654,48 @@
       "validHours": 24,
       "expectedHours": 24,
       "reasons": []
+    },
+    {
+      "date": "2026-12-17",
+      "receivedAt": "2026-12-19T14:15:55.960Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-12-18",
+      "receivedAt": "2026-12-19T14:15:55.960Z",
+      "complete": false,
+      "validHours": 21,
+      "expectedHours": 24,
+      "reasons": [
+        "coverage",
+        "hours",
+        "gap",
+        "missing-hourly-samples"
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "receivedAt": "2026-12-19T18:36:42.449Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-12-18",
+      "receivedAt": "2026-12-19T18:36:42.449Z",
+      "complete": false,
+      "validHours": 21,
+      "expectedHours": 24,
+      "reasons": [
+        "coverage",
+        "hours",
+        "gap",
+        "missing-hourly-samples"
+      ]
     }
   ]
 }
