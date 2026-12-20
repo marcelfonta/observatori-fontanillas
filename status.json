@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.2.0",
-  "generatedAt": "2026-12-20T20:08:23.289Z",
+  "generatedAt": "2026-12-20T23:39:39.980Z",
   "station": "ISANTC198",
   "mode": "shadow",
   "productionEnabled": false,
@@ -422,10 +422,10 @@
   "codeRevision": "024fc42876f1bf38da2dfbfd1a836259cc7793da",
   "diagnostics": {
     "schema": 1,
-    "asOf": "2026-12-20T20:08:23.289Z",
+    "asOf": "2026-12-20T23:39:39.980Z",
     "execution": {
       "event": "schedule",
-      "runId": "50673820856"
+      "runId": "50695923601"
     },
     "firstCaptureAt": "2026-09-20T12:12:22.031Z",
     "budget": {
