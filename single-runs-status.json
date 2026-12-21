@@ -1,90 +1,90 @@
 {
   "schema": 2,
   "protocol": "fonta-hourly-nearest-150s-v1",
-  "generatedAt": "2026-12-20T14:36:32.474Z",
+  "generatedAt": "2026-12-21T17:57:14.996Z",
   "station": "ISANTC198",
-  "forecastDays": 63,
-  "pairedDays": 48,
+  "forecastDays": 64,
+  "pairedDays": 49,
   "excludedGroups": 25,
   "scores": {
     "ecmwf_ifs025": {
       "hourly": {
-        "samples": 1152,
-        "mae": 1.539,
-        "bias": 0.028,
-        "rmse": 1.938
+        "samples": 1176,
+        "mae": 1.529,
+        "bias": 0.023,
+        "rmse": 1.93
       },
       "max": {
-        "samples": 48,
-        "mae": 1.527,
-        "bias": -1.21,
-        "rmse": 1.877
+        "samples": 49,
+        "mae": 1.514,
+        "bias": -1.204,
+        "rmse": 1.862
       },
       "min": {
-        "samples": 48,
-        "mae": 1.633,
-        "bias": 1.067,
-        "rmse": 2.065
+        "samples": 49,
+        "mae": 1.671,
+        "bias": 0.973,
+        "rmse": 2.104
       }
     },
     "icon_eu": {
       "hourly": {
-        "samples": 1152,
-        "mae": 1.48,
-        "bias": -0.167,
-        "rmse": 1.824
+        "samples": 1176,
+        "mae": 1.483,
+        "bias": -0.132,
+        "rmse": 1.827
       },
       "max": {
-        "samples": 48,
-        "mae": 2.158,
-        "bias": -1.983,
-        "rmse": 2.467
+        "samples": 49,
+        "mae": 2.116,
+        "bias": -1.941,
+        "rmse": 2.442
       },
       "min": {
-        "samples": 48,
-        "mae": 1.656,
-        "bias": 1.335,
-        "rmse": 2.034
+        "samples": 49,
+        "mae": 1.643,
+        "bias": 1.288,
+        "rmse": 2.018
       }
     },
     "meteofrance_arome_france": {
       "hourly": {
-        "samples": 1152,
-        "mae": 1.169,
-        "bias": 0.152,
-        "rmse": 1.521
+        "samples": 1176,
+        "mae": 1.168,
+        "bias": 0.13,
+        "rmse": 1.517
       },
       "max": {
-        "samples": 48,
-        "mae": 1.54,
-        "bias": -0.885,
-        "rmse": 1.852
+        "samples": 49,
+        "mae": 1.553,
+        "bias": -0.912,
+        "rmse": 1.86
       },
       "min": {
-        "samples": 48,
-        "mae": 1.319,
-        "bias": 0.994,
-        "rmse": 1.528
+        "samples": 49,
+        "mae": 1.296,
+        "bias": 0.969,
+        "rmse": 1.513
       }
     },
     "blend": {
       "hourly": {
-        "samples": 1152,
-        "mae": 1.273,
-        "bias": 0.004,
-        "rmse": 1.582
+        "samples": 1176,
+        "mae": 1.262,
+        "bias": 0.007,
+        "rmse": 1.572
       },
       "max": {
-        "samples": 48,
-        "mae": 1.724,
-        "bias": -1.46,
-        "rmse": 1.984
+        "samples": 49,
+        "mae": 1.71,
+        "bias": -1.452,
+        "rmse": 1.97
       },
       "min": {
-        "samples": 48,
-        "mae": 1.575,
-        "bias": 1.333,
-        "rmse": 1.897
+        "samples": 49,
+        "mae": 1.572,
+        "bias": 1.277,
+        "rmse": 1.889
       }
     }
   },
@@ -424,6 +424,13 @@
       "observedAvailableAt": "2026-12-08T20:32:04.174Z",
       "hours": 24,
       "maxOffsetSeconds": 11
+    },
+    {
+      "date": "2026-12-19",
+      "issuedAt": "2026-12-18T15:04:11.313Z",
+      "observedAvailableAt": "2026-12-20T14:37:45.694Z",
+      "hours": 24,
+      "maxOffsetSeconds": 41
     }
   ],
   "compatibleWithDailyV1": false,
@@ -2696,6 +2703,48 @@
         "gap",
         "missing-hourly-samples"
       ]
+    },
+    {
+      "date": "2026-12-18",
+      "receivedAt": "2026-12-20T14:37:45.694Z",
+      "complete": false,
+      "validHours": 21,
+      "expectedHours": 24,
+      "reasons": [
+        "coverage",
+        "hours",
+        "gap",
+        "missing-hourly-samples"
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "receivedAt": "2026-12-20T14:37:45.694Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-12-18",
+      "receivedAt": "2026-12-20T20:08:21.599Z",
+      "complete": false,
+      "validHours": 21,
+      "expectedHours": 24,
+      "reasons": [
+        "coverage",
+        "hours",
+        "gap",
+        "missing-hourly-samples"
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "receivedAt": "2026-12-20T20:08:21.599Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
     }
   ]
 }
