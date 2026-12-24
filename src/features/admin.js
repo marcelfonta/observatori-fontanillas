@@ -341,6 +341,8 @@ function socialPublicationRows(draft){
     if(['pending','uncertain'].includes(item.status)){
       const confirm=makeSocialButton('Ja el veig publicat: registrar identificador','confirm-delivery','is-secondary');
       confirm.dataset.attemptId=String(item.id);row.append(confirm);
+      const absent=makeSocialButton('He comprovat que no hi és','confirm-absence','is-secondary');
+      absent.dataset.attemptId=String(item.id);row.append(absent);
     }
     container.append(row);});
   return container;
@@ -449,6 +451,13 @@ async function handleSocialAction(event){
   const button=event.target.closest('[data-social-action]');if(!button)return;
   const card=button.closest('[data-draft-id]');if(!card)return;
   const draftId=Number(card.dataset.draftId);const action=button.dataset.socialAction;
+  if(action==='confirm-absence'){
+    if(!window.confirm('Has comprovat aquest contingut concret al canal i confirmes que no hi és? Això no el publicarà. Després només podràs reintentar-lo manualment.'))return;
+    button.disabled=true;
+    try{await adminApi(`/admin/social-drafts/${draftId}/confirm-absence`,{method:'POST',body:{confirmed:true,attemptId:Number(button.dataset.attemptId)}});socialEditorDirty=false;await fetchSocialDrafts(true);socialFeedback('Absència registrada. Cap enviament automàtic; revisa el text abans de publicar manualment.','ok');}
+    catch(error){socialFeedback(error.message,'error');button.disabled=false;}
+    return;
+  }
   if(action==='confirm-delivery'){
     const remoteId=window.prompt('Només si has comprovat que aquest contingut ja està publicat en aquest canal: enganxa l’enllaç o l’identificador de la publicació. No es farà cap enviament.');
     if(!remoteId?.trim()||!window.confirm('Confirmes que l’enllaç o identificador correspon a aquest contingut i canal?'))return;

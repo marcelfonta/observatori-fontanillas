@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
 import worker, { publishAutomaticSocialDraft, recoverIncompleteDailySocialDraft, recoverIncompleteSpecialSocialDraft, recoverIncompleteOfficialAlertDraft } from '../worker/index.js';
-import { deliverSocialChannel, confirmSocialDelivery } from '../worker/social-delivery.js';
+import { deliverSocialChannel, confirmSocialDelivery, confirmSocialAbsence } from '../worker/social-delivery.js';
 import { socialDeliveryState } from '../src/features/admin.js';
 
 const source=await readFile(new URL('../worker/index.js',import.meta.url),'utf8');
@@ -52,6 +52,15 @@ try{
   assert.equal(await confirmSocialDelivery({DB},uncertain.id,lost.attemptId,'remote-known'),true);
   assert.equal(rows(uncertain.id)[0].remote_id,'remote-known');
   assert.equal((await deliverSocialChannel({DB},uncertain,'telegram',success)).skipped,true);
+
+  const absent=draft('station_event',['threads','telegram']);
+  const missing=await deliverSocialChannel({DB},absent,'threads',async(d,e,beforeSend)=>{await beforeSend();throw new Error('Remote outcome unknown');});
+  assert.equal(await confirmSocialAbsence({DB},absent.id+1,missing.attemptId),false);
+  assert.equal(await confirmSocialAbsence({DB},absent.id,missing.attemptId),true);
+  assert.equal(rows(absent.id)[0].status,'failed_terminal');
+  assert.equal((await deliverSocialChannel({DB},absent,'threads',success)).skipped,true,'Cron must not retry a reconciled absence');
+  assert.equal((await deliverSocialChannel({DB},absent,'threads',success,{manual:true})).ok,true,'Only explicit manual retry may send');
+  assert.equal(await confirmSocialAbsence({DB},absent.id,missing.attemptId),false,'Published sibling blocks later absence edits');
 
   const localFailure=draft();failConfirmation=true;
   assert.equal((await deliverSocialChannel({DB},localFailure,'telegram',success)).status,'uncertain');
@@ -128,6 +137,10 @@ try{
   assert.equal(telegramSends,2,'Reconciliation never sends content');
   assert.match(socialDeliveryState({status:'uncertain'}),/incert/);
   assert.match(socialDeliveryState({status:'pending'}),/no es reenviarà/);
+  const absentRequest=(body,token=env.ADMIN_TOKEN)=>new Request(`https://example.test/admin/social-drafts/${unresolved.id}/confirm-absence`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  assert.equal((await worker.fetch(absentRequest({confirmed:true,attemptId:lostAttempt.attemptId},'wrong'),env,{})).status,401);
+  assert.equal((await worker.fetch(absentRequest({attemptId:lostAttempt.attemptId}),env,{})).status,400);
+  assert.equal((await worker.fetch(absentRequest({confirmed:true,attemptId:lostAttempt.attemptId}),env,{})).status,409,'Published content cannot be marked absent');
 
   // Threads may briefly report a FINISHED container that the publish endpoint
   // cannot resolve yet. The retry must reuse that exact container.

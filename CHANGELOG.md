@@ -6,6 +6,11 @@
 - La pàgina identifica l’àmbit pirinenc i remet a la zona i la vigència del butlletí oficial. No atribueix un nivell de perill a Sant Celoni ni genera avisos propis.
 - Els textos nous es presenten en català, castellà, anglès i francès.
 
+## 2026-12-24 — Conciliació d'una publicació absent
+
+- El panell permet registrar, amb confirmació explícita, que una peça amb lliurament incert no apareix al canal. L'intent queda tancat sense enviar res i cap procés automàtic el repeteix.
+- Només una nova acció manual pot reintentar aquell canal, sempre que el contingut continuï vigent; els altres canals publicats resten protegits contra duplicats.
+
 ## 2026-12-24 — Tancament del pilot horari i resposta de Threads
 
 - Quan el pilot separat de Single Runs arriba a 90 dies, l'execució acaba correctament sense fer més consultes ni alterar l'arxiu; l'informe i les captures existents es conserven.

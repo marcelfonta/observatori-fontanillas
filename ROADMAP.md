@@ -5,6 +5,8 @@
 - «Medi ambient → Territori i clima» incorpora una consulta directa del Butlletí de Perill d’Allaus de l’ICGC, l’escala europea i el Geoíndex històric. L’Observatori no replica graus de perill sense una font estructurada, vigència i zona verificades; la informació correspon al Pirineu i no és un avís per a Sant Celoni.
 - [ ] Si l’ICGC publica un servei estructurat estable i autoritza la reutilització, estudiar una visualització de zones i dates amb degradació segura. El butlletí oficial continua sent la referència.
 
+El 24/12 l'informe del migdia va quedar incert a Threads. L'usuari va comprovar que aquella peça no apareix al perfil; els altres quatre canals consten com a publicats. El panell permet tancar l'intent com a absent sense cap reenviament automàtic. Un reintent del canal només és possible per acció manual i després de revisar la vigència del text.
+
 ## Estat operatiu contrastat (18-11-2026)
 
 - L'usuari confirma que el timelapse i les publicacions ordinàries funcionen i considera resolta la incidència #299, que ja estava tancada a GitHub. Garmin i les apps d'iPhone també funcionen en ús normal. Les proves de lectura antiga, falta de xarxa i avís oficial real són controls de qualitat separats, no incidències operatives obertes.

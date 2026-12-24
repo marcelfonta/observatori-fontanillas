@@ -52,3 +52,18 @@ export async function confirmSocialDelivery(env, draftId, attemptId, remoteId) {
     .bind(remoteId.trim(),new Date().toISOString(),attemptId,draftId).run();
   return result?.meta?.changes===1;
 }
+
+// A human has checked the remote channel and confirmed the post is absent.
+// Keep the attempt terminal so cron cannot retry it; only an explicit manual
+// publish may reserve a new attempt. Never clear a published sibling.
+export async function confirmSocialAbsence(env, draftId, attemptId) {
+  if(!Number.isSafeInteger(draftId)||draftId<=0||!Number.isSafeInteger(attemptId)||attemptId<=0)return false;
+  const result=await env.DB.prepare(`UPDATE social_publications
+    SET status = 'failed_terminal', error = 'Absència confirmada manualment a la plataforma; només reintent manual.'
+    WHERE id = ? AND draft_id = ? AND status IN ('pending','uncertain')
+      AND NOT EXISTS (SELECT 1 FROM social_publications AS published
+        WHERE published.draft_id = social_publications.draft_id
+          AND published.channel = social_publications.channel AND published.status = 'published')`)
+    .bind(attemptId,draftId).run();
+  return result?.meta?.changes===1;
+}
