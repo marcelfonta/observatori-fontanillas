@@ -1,5 +1,10 @@
 # Roadmap viu — cap a un observatori meteorològic local de referència
 
+## Allaus (24-12-2026)
+
+- «Medi ambient → Territori i clima» incorpora una consulta directa del Butlletí de Perill d’Allaus de l’ICGC, l’escala europea i el Geoíndex històric. L’Observatori no replica graus de perill sense una font estructurada, vigència i zona verificades; la informació correspon al Pirineu i no és un avís per a Sant Celoni.
+- [ ] Si l’ICGC publica un servei estructurat estable i autoritza la reutilització, estudiar una visualització de zones i dates amb degradació segura. El butlletí oficial continua sent la referència.
+
 ## Estat operatiu contrastat (18-11-2026)
 
 - L'usuari confirma que el timelapse i les publicacions ordinàries funcionen i considera resolta la incidència #299, que ja estava tancada a GitHub. Garmin i les apps d'iPhone també funcionen en ús normal. Les proves de lectura antiga, falta de xarxa i avís oficial real són controls de qualitat separats, no incidències operatives obertes.
