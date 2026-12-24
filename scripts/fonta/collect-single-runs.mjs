@@ -1,4 +1,4 @@
-import {mkdir,readdir,lstat} from 'node:fs/promises';
+import {mkdir,readdir,lstat,appendFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {readRunDirectory} from './hourly-report.mjs';
@@ -14,7 +14,11 @@ if(days.includes(today)){
   console.log(JSON.stringify({reused:true,models:old.forecasts.length}));
   if(old.forecasts.length!==3||old.forecasts.some(f=>!f.complete))process.exitCode=2;
 }else{
-  if(days.length>=90)throw new Error('Pilot v2: límit de 90 dies; cap dada eliminada');
+  if(days.length>=90){
+    if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'skipped=true\n');
+    console.log(JSON.stringify({skipped:true,reason:'pilot_complete',captureDays:days.length,limit:90}));
+    process.exit(0);
+  }
   let bytes=0;
   for(const day of days){
     const folder=join(root,day),s=await lstat(folder);if(!s.isDirectory()||s.isSymbolicLink())throw new Error('Directori v2 invàlid');

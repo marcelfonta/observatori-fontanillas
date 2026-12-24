@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — Tancament del pilot horari i resposta de Threads
+
+- Quan el pilot separat de Single Runs arriba a 90 dies, l'execució acaba correctament sense fer més consultes ni alterar l'arxiu; l'informe i les captures existents es conserven.
+- Threads torna a provar fins a quatre vegades la publicació del mateix contenidor només si l'API respon `400` amb «The requested resource does not exist» i el contenidor continua preparat. Si no hi ha confirmació, el resultat queda incert i no es reenvia automàticament.
+- La publicació del 24/12 requereix conciliació a Threads abans de qualsevol recuperació manual.
+
 ## 2026-12-14 — Perfil i recuperació dels Reels d'Instagram
 
 - El fitxer real del Short del matí tenia AAC a 44,1 kHz i 192 kb/s i vídeo de rang complet; l'exportació ara usa AAC a 48 kHz i 128 kb/s i vídeo BT.709 de rang limitat.
