@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,readFile,rm,cp} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,rm,cp,readdir} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {FONTA,dayBounds,nextDay} from '../src/core/fonta-model.js';
@@ -72,6 +73,14 @@ assert.throws(()=>checkSource({raw:{},receivedAt:'bad'}));
 
 const temp=await mkdtemp(join(tmpdir(),'fonta-independent-'));
 try{
+  const completedPilot=join(temp,'completed-pilot');await mkdir(completedPilot);
+  for(let n=0;n<90;n++)await mkdir(join(completedPilot,new Date(Date.UTC(2026,0,n+1)).toISOString().slice(0,10)));
+  const output=join(temp,'github-output');
+  const completed=spawnSync(process.execPath,['scripts/fonta/collect-single-runs.mjs',completedPilot],{env:{...process.env,GITHUB_OUTPUT:output},encoding:'utf8'});
+  assert.equal(completed.status,0,completed.stderr);
+  assert.equal(JSON.parse(completed.stdout).reason,'pilot_complete');
+  assert.equal(await readFile(output,'utf8'),'skipped=true\n');
+  assert.equal((await readdir(completedPilot)).length,90);
   const source=join(temp,'source'),portable=join(temp,'export');await mkdir(source);
   const date='2026-09-19',raw=observed(date),receivedAt='2026-09-20T08:00:00Z';
   const capture={schema:1,id:'2026-09-20-am',station:FONTA.station,capturedAt:receivedAt,sources:[{kind:'observations',raw,receivedAt,hashFormat:'JSON.stringify',sha256:sha256(JSON.stringify(raw))}]};

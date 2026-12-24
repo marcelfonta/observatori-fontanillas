@@ -143,7 +143,7 @@ try{
     }
     if(parsed.pathname.endsWith('/me/threads_publish')){
       threadPublishes+=1;
-      if(threadPublishes===1)return Response.json({error:{message:'The requested resource does not exist',code:100}},{status:400});
+      if(threadPublishes<3)return Response.json({error:{message:'The requested resource does not exist',code:100}},{status:400});
       return Response.json({id:'threads-post-1'});
     }
     throw new Error(`Unexpected Threads request: ${parsed.pathname}`);
@@ -151,8 +151,8 @@ try{
   const threadsResult=await publishAutomaticSocialDraft({draft:threadsDraft},{...env,THREADS_ACCESS_TOKEN:'threads-test'});
   assert.equal(threadsResult.outcomes.find(item=>item.channel==='threads')?.ok,true);
   assert.equal(threadCreates,1,'Threads recovery must not create another container');
-  assert.equal(threadPublishes,2,'Threads publish retries the same container once');
-  assert.equal(threadChecks,2,'Threads checks readiness before and after the transient 400');
+  assert.equal(threadPublishes,3,'Threads publish retries the same container after transient 400s');
+  assert.equal(threadChecks,3,'Threads checks readiness before every retry');
   assert.equal(rows(threadsDraft.id)[0].remote_id,'threads-post-1');
 }finally{globalThis.fetch=originalFetch;sqlite.close();}
 console.log('Auditoria B: reserva atòmica, errors incerts, conciliació i cua limitada verificats amb SQLite.');

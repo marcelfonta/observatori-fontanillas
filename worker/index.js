@@ -6768,18 +6768,19 @@ async function publishThreads(draft, env, beforeSend) {
   if(!ready)throw new Error('Threads encara no ha acabat de preparar el contingut.');
   await beforeSend();
   let published;
-  try {
-    published=await threadsGraphRequest(env,'me/threads_publish',{method:'POST',params:{creation_id:created.payload.id}});
-  } catch (firstError) {
-    // Threads can expose a freshly FINISHED container before the publish
-    // endpoint can resolve it. Reuse the same container once: never create a
-    // second media object and keep the delivery blocked if the result remains
-    // ambiguous.
-    if(Number(firstError.responseCode)!==400||!String(firstError.message||'').toLowerCase().includes('resource does not exist'))throw firstError;
-    const state=await threadsGraphRequest(env,created.payload.id,{params:{fields:'status,error_message'}}).catch(()=>null);
-    if(state?.payload?.status!=='FINISHED')throw firstError;
-    await new Promise(resolve=>setTimeout(resolve,1200));
-    published=await threadsGraphRequest(env,'me/threads_publish',{method:'POST',params:{creation_id:created.payload.id}});
+  for(let attempt=0;attempt<4;attempt+=1){
+    try {
+      published=await threadsGraphRequest(env,'me/threads_publish',{method:'POST',params:{creation_id:created.payload.id}});
+      break;
+    } catch (error) {
+      // Meta can report FINISHED before its publish endpoint can resolve the
+      // container. Retry only this precise 400 and only while the same
+      // container remains FINISHED; an ambiguous result stays blocked.
+      if(attempt===3||Number(error.responseCode)!==400||!String(error.message||'').toLowerCase().includes('resource does not exist'))throw error;
+      const state=await threadsGraphRequest(env,created.payload.id,{params:{fields:'status,error_message'}}).catch(()=>null);
+      if(state?.payload?.status!=='FINISHED')throw error;
+      await new Promise(resolve=>setTimeout(resolve,1200*(attempt+1)));
+    }
   }
   if(!published.payload.id)throw new Error('Threads no ha confirmat l’identificador; cal comprovar la plataforma.');
   return {remoteId:String(published.payload.id),responseCode:published.responseCode};
