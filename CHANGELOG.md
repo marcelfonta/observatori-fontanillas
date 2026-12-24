@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — Informació oficial d’allaus a Medi ambient
+
+- «Territori i clima» incorpora la pestanya «Allaus · Pirineu» amb accés directe al BPA vigent, l’escala europea de perill i el Geoíndex Allaus de l’ICGC.
+- La pàgina identifica l’àmbit pirinenc i remet a la zona i la vigència del butlletí oficial. No atribueix un nivell de perill a Sant Celoni ni genera avisos propis.
+- Els textos nous es presenten en català, castellà, anglès i francès.
+
 ## 2026-12-24 — Tancament del pilot horari i resposta de Threads
 
 - Quan el pilot separat de Single Runs arriba a 90 dies, l'execució acaba correctament sense fer més consultes ni alterar l'arxiu; l'informe i les captures existents es conserven.
