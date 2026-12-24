@@ -1,5 +1,5 @@
 import { CATALONIA_COUNTY_PATHS } from './catalonia-counties.js';
-import { deliverSocialChannel, confirmSocialDelivery } from './social-delivery.js';
+import { deliverSocialChannel, confirmSocialDelivery, confirmSocialAbsence } from './social-delivery.js';
 import { METEOROLOGICAL_EPHEMERIDES } from '../src/data/meteorological-ephemerides.js';
 import { astronomyEventsForDate, astronomyVisibilitySummary, astronomyObservationDateLabel, seasonTransitionForDate } from '../src/data/astronomical-calendar.js';
 import { detectForecastEpisode, forecastEpisodeCopy, normalizeForecastModel } from '../src/core/forecast-episodes.js';
@@ -7148,6 +7148,18 @@ async function adminConfirmSocialDelivery(request,env,draftId){
   return json({ok:true,published:false,reconciled:true},200,'no-store',auth.origin);
 }
 
+
+async function adminConfirmSocialAbsence(request,env,draftId){
+  const auth=await authorizeAdminRequest(request,env);
+  if(auth.response)return auth.response;
+  if(!(await ensureSocialDraftSchema(env)))return json({error:'D1 no disponible.'},503,'no-store',auth.origin);
+  const body=await adminJsonBody(request,auth.origin);
+  if(body.confirmed!==true)return json({error:'Cal confirmar que has comprovat que aquesta peça no existeix a la plataforma.'},400,'no-store',auth.origin);
+  const reconciled=await confirmSocialAbsence(env,draftId,body.attemptId);
+  if(!reconciled)return json({error:'Intent no conciliable o ja publicat. Revisa el canal abans de fer res.'},409,'no-store',auth.origin);
+  return json({ok:true,published:false,reconciled:true,manualRetryOnly:true},200,'no-store',auth.origin);
+}
+
 async function adminPrepareWhatsApp(request, env, draftId) {
   const auth=await authorizeAdminRequest(request,env);
   if(auth.response)return auth.response;
@@ -7632,6 +7644,8 @@ export default {
       if (request.method === "POST" && socialPublishMatch) return adminPublishSocialDraft(request, env, Number(socialPublishMatch[1]));
       const socialConfirmMatch = url.pathname.match(/^\/admin\/social-drafts\/(\d+)\/confirm-delivery$/);
       if (request.method === 'POST' && socialConfirmMatch) return adminConfirmSocialDelivery(request,env,Number(socialConfirmMatch[1]));
+      const socialAbsenceMatch = url.pathname.match(/^\/admin\/social-drafts\/(\d+)\/confirm-absence$/);
+      if (request.method === 'POST' && socialAbsenceMatch) return adminConfirmSocialAbsence(request,env,Number(socialAbsenceMatch[1]));
       const socialWhatsAppMatch = url.pathname.match(/^\/admin\/social-drafts\/(\d+)\/prepare-whatsapp$/);
       if (request.method === "POST" && socialWhatsAppMatch) return adminPrepareWhatsApp(request, env, Number(socialWhatsAppMatch[1]));
       const socialDraftMatch = url.pathname.match(/^\/admin\/social-drafts\/(\d+)$/);
