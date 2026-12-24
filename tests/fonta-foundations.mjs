@@ -6,9 +6,14 @@ import {createHash} from 'node:crypto';
 import {FONTA,dayBounds,nextDay,evaluateFonta} from '../src/core/fonta-model.js';
 import {freezeComparison,evaluateFrozenComparisons,validFrozenComparison,validStoredFrozenComparison,PAIRED_METHODS} from '../src/core/fonta-prospective.js';
 import {singleRunRequest,normalizeSingleRun,probePolicy} from '../src/core/fonta-single-runs.js';
+import {fontaIssueState} from '../src/core/fonta-issue-policy.js';
 import {exportArchive,verifyExport} from '../scripts/fonta/export-archive.mjs';
 import {readArchive} from '../scripts/fonta/archive.mjs';
 import {scheduleEvidence} from '../scripts/fonta/audit-schedule.mjs';
+
+assert.equal(fontaIssueState('2026-12-15T05:15:54Z').eligible,false);
+assert.equal(fontaIssueState('2026-12-15T10:20:00Z').eligible,true);
+assert.equal(fontaIssueState('2026-12-15T18:00:00Z').eligible,false);
 
 const manual={databaseId:1,event:'workflow_dispatch',status:'completed',conclusion:'success',createdAt:'2026-09-20T12:41:00Z'};
 assert.equal(scheduleEvidence([manual],'2026-09-20T13:00:00Z').status,'not-observed-in-window');

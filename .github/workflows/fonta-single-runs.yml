@@ -3,7 +3,10 @@ name: Fonta · Single Runs horaris (pilot separat)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '20 8 * * *'
+    - cron: '20 10 * * *'
+    - cron: '20 12 * * *'
+    - cron: '20 14 * * *'
+    - cron: '20 16 * * *'
 
 permissions:
   contents: write

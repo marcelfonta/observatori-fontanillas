@@ -3,8 +3,10 @@
 ## 2026-12-24 — Tancament del pilot horari i resposta de Threads
 
 - Quan el pilot separat de Single Runs arriba a 90 dies, l'execució acaba correctament sense fer més consultes ni alterar l'arxiu; l'informe i les captures existents es conserven.
+- Les execucions de Single Runs fora de la finestra prospectiva de 08:00–18:00 UTC s'ometen sense consultar Open-Meteo ni escriure l'arxiu. El calendari ofereix quatre oportunitats diürnes quan el pilot torni a estar habilitat per capturar.
 - Threads torna a provar fins a quatre vegades la publicació del mateix contenidor només si l'API respon `400` amb «The requested resource does not exist» i el contenidor continua preparat. Si no hi ha confirmació, el resultat queda incert i no es reenvia automàticament.
 - La publicació del 24/12 requereix conciliació a Threads abans de qualsevol recuperació manual.
+
 
 ## 2026-12-14 — Perfil i recuperació dels Reels d'Instagram
 

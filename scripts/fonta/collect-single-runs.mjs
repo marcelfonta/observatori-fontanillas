@@ -2,11 +2,19 @@ import {mkdir,readdir,lstat,appendFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {readRunDirectory} from './hourly-report.mjs';
+import {fontaIssueState} from '../../src/core/fonta-issue-policy.js';
 
 // Independent, opt-in series. Same day is never refetched, including a partial run.
 if(process.argv.length!==3)throw new Error('Ús: DIRECTORI_V2');
-const root=resolve(process.argv[2]);await mkdir(root,{recursive:true});
-const today=new Date().toISOString().slice(0,10),destination=join(root,today);
+const root=resolve(process.argv[2]);
+const now=new Date().toISOString(),issue=fontaIssueState(now);
+if(!issue.eligible){
+  if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'skipped=true\n');
+  console.log(JSON.stringify({skipped:true,reason:'outside_issue_window',at:now,policy:issue.policy}));
+  process.exit(0);
+}
+await mkdir(root,{recursive:true});
+const today=now.slice(0,10),destination=join(root,today);
 const days=(await readdir(root)).filter(n=>/^\d{4}-\d{2}-\d{2}$/.test(n));
 if(days.includes(today)){
   const stat=await lstat(destination);if(!stat.isDirectory()||stat.isSymbolicLink())throw new Error('Directori invàlid');
