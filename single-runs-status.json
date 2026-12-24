@@ -1,90 +1,90 @@
 {
   "schema": 2,
   "protocol": "fonta-hourly-nearest-150s-v1",
-  "generatedAt": "2026-12-23T15:50:08.171Z",
+  "generatedAt": "2026-12-24T15:44:18.630Z",
   "station": "ISANTC198",
   "forecastDays": 65,
-  "pairedDays": 51,
+  "pairedDays": 52,
   "excludedGroups": 25,
   "scores": {
     "ecmwf_ifs025": {
       "hourly": {
-        "samples": 1224,
-        "mae": 1.513,
-        "bias": 0.004,
-        "rmse": 1.915
+        "samples": 1248,
+        "mae": 1.511,
+        "bias": -0.016,
+        "rmse": 1.914
       },
       "max": {
-        "samples": 51,
-        "mae": 1.463,
-        "bias": -1.149,
-        "rmse": 1.826
+        "samples": 52,
+        "mae": 1.487,
+        "bias": -1.179,
+        "rmse": 1.847
       },
       "min": {
-        "samples": 51,
-        "mae": 1.669,
-        "bias": 0.884,
-        "rmse": 2.103
+        "samples": 52,
+        "mae": 1.646,
+        "bias": 0.877,
+        "rmse": 2.084
       }
     },
     "icon_eu": {
       "hourly": {
-        "samples": 1224,
-        "mae": 1.463,
-        "bias": -0.113,
-        "rmse": 1.808
+        "samples": 1248,
+        "mae": 1.455,
+        "bias": -0.11,
+        "rmse": 1.801
       },
       "max": {
-        "samples": 51,
-        "mae": 2.061,
-        "bias": -1.837,
-        "rmse": 2.398
+        "samples": 52,
+        "mae": 2.038,
+        "bias": -1.819,
+        "rmse": 2.378
       },
       "min": {
-        "samples": 51,
-        "mae": 1.602,
-        "bias": 1.241,
-        "rmse": 1.982
+        "samples": 52,
+        "mae": 1.596,
+        "bias": 1.242,
+        "rmse": 1.971
       }
     },
     "meteofrance_arome_france": {
       "hourly": {
-        "samples": 1224,
-        "mae": 1.163,
-        "bias": 0.139,
-        "rmse": 1.51
+        "samples": 1248,
+        "mae": 1.161,
+        "bias": 0.149,
+        "rmse": 1.505
       },
       "max": {
-        "samples": 51,
-        "mae": 1.512,
-        "bias": -0.896,
-        "rmse": 1.826
+        "samples": 52,
+        "mae": 1.498,
+        "bias": -0.894,
+        "rmse": 1.812
       },
       "min": {
-        "samples": 51,
-        "mae": 1.286,
-        "bias": 0.973,
-        "rmse": 1.512
+        "samples": 52,
+        "mae": 1.292,
+        "bias": 0.985,
+        "rmse": 1.514
       }
     },
     "blend": {
       "hourly": {
-        "samples": 1224,
-        "mae": 1.244,
-        "bias": 0.01,
-        "rmse": 1.554
+        "samples": 1248,
+        "mae": 1.239,
+        "bias": 0.008,
+        "rmse": 1.548
       },
       "max": {
-        "samples": 51,
-        "mae": 1.644,
-        "bias": -1.394,
-        "rmse": 1.931
+        "samples": 52,
+        "mae": 1.646,
+        "bias": -1.401,
+        "rmse": 1.928
       },
       "min": {
-        "samples": 51,
-        "mae": 1.565,
-        "bias": 1.246,
-        "rmse": 1.875
+        "samples": 52,
+        "mae": 1.56,
+        "bias": 1.247,
+        "rmse": 1.865
       }
     }
   },
@@ -445,6 +445,13 @@
       "observedAvailableAt": "2026-12-22T15:55:48.942Z",
       "hours": 24,
       "maxOffsetSeconds": 45
+    },
+    {
+      "date": "2026-12-22",
+      "issuedAt": "2026-12-21T17:57:13.232Z",
+      "observedAvailableAt": "2026-12-23T15:50:37.346Z",
+      "hours": 24,
+      "maxOffsetSeconds": 34
     }
   ],
   "compatibleWithDailyV1": false,
@@ -2807,6 +2814,38 @@
     {
       "date": "2026-12-21",
       "receivedAt": "2026-12-22T21:31:15.524Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-12-21",
+      "receivedAt": "2026-12-23T15:50:37.346Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-12-22",
+      "receivedAt": "2026-12-23T15:50:37.346Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-12-21",
+      "receivedAt": "2026-12-23T21:22:17.594Z",
+      "complete": true,
+      "validHours": 24,
+      "expectedHours": 24,
+      "reasons": []
+    },
+    {
+      "date": "2026-12-22",
+      "receivedAt": "2026-12-23T21:22:17.594Z",
       "complete": true,
       "validHours": 24,
       "expectedHours": 24,
