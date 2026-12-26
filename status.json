@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "version": "0.2.0",
-  "generatedAt": "2026-12-26T14:56:21.263Z",
+  "generatedAt": "2026-12-26T20:10:35.616Z",
   "station": "ISANTC198",
   "mode": "shadow",
   "productionEnabled": false,
   "status": "collecting",
-  "latestCaptureAt": "2026-12-26T14:56:18.948Z",
-  "captureCount": 137,
+  "latestCaptureAt": "2026-12-26T20:10:34.008Z",
+  "captureCount": 138,
   "eligibleObservedDays": 86,
   "pairedDays": 37,
   "evaluatedDays": 6,
@@ -17,8 +17,8 @@
     {
       "model": "best_match",
       "date": "2026-12-27",
-      "max": 14.1,
-      "min": 5.8,
+      "max": 14.4,
+      "min": 6.3,
       "complete": true
     },
     {
@@ -31,14 +31,14 @@
     {
       "model": "icon_eu",
       "date": "2026-12-27",
-      "max": 14.1,
-      "min": 5.8,
+      "max": 14.4,
+      "min": 6.3,
       "complete": true
     },
     {
       "model": "meteofrance_arome_france",
       "date": "2026-12-27",
-      "max": 14.2,
+      "max": 14.3,
       "min": 5.3,
       "complete": true
     }
@@ -146,7 +146,7 @@
   "candidate": {
     "version": "0.2.0",
     "date": "2026-12-27",
-    "issuedAt": "2026-12-26T14:56:18.948Z",
+    "issuedAt": "2026-12-26T20:10:34.008Z",
     "trainingDays": 37,
     "trainingDates": [
       "2026-09-28",
@@ -192,8 +192,8 @@
       "min": -1.112612612612613
     },
     "inverted": false,
-    "max": 15.815315315315313,
-    "min": 5.254054054054054
+    "max": 15.94864864864865,
+    "min": 5.4207207207207215
   },
   "prospective": {
     "days": 9,
@@ -863,16 +863,16 @@
   "codeRevision": "4b5d744f146bedb3e45ef215398b6b3db1dcb2a5",
   "diagnostics": {
     "schema": 1,
-    "asOf": "2026-12-26T14:56:21.263Z",
+    "asOf": "2026-12-26T20:10:35.616Z",
     "execution": {
       "event": "schedule",
-      "runId": "51964400758"
+      "runId": "52002055905"
     },
     "firstCaptureAt": "2026-09-20T12:12:22.031Z",
     "budget": {
-      "captureCount": 137,
+      "captureCount": 138,
       "captureLimit": 180,
-      "bytes": 52900636,
+      "bytes": 53360098,
       "byteLimit": 104857600,
       "reviewNeeded": false
     },
@@ -1014,7 +1014,7 @@
         },
         {
           "date": "2026-12-24",
-          "availableAt": "2026-12-26T14:56:18.933Z",
+          "availableAt": "2026-12-26T20:10:33.871Z",
           "eligible": true,
           "coverage": 0.943,
           "samples": 287,
@@ -1024,7 +1024,7 @@
         },
         {
           "date": "2026-12-25",
-          "availableAt": "2026-12-26T14:56:18.933Z",
+          "availableAt": "2026-12-26T20:10:33.871Z",
           "eligible": true,
           "coverage": 0.947,
           "samples": 288,
@@ -1038,45 +1038,39 @@
       {
         "model": "best_match",
         "state": "available",
-        "receivedAt": "2026-12-26T14:56:17.925Z",
+        "receivedAt": "2026-12-26T20:10:32.128Z",
         "modelRunAt": null,
         "runIdentity": "not-provided-by-forecast-api"
       },
       {
         "model": "ecmwf_ifs025",
         "state": "available",
-        "receivedAt": "2026-12-26T14:56:17.959Z",
+        "receivedAt": "2026-12-26T20:10:32.139Z",
         "modelRunAt": null,
         "runIdentity": "not-provided-by-forecast-api"
       },
       {
         "model": "icon_eu",
         "state": "available",
-        "receivedAt": "2026-12-26T14:56:17.992Z",
+        "receivedAt": "2026-12-26T20:10:32.148Z",
         "modelRunAt": null,
         "runIdentity": "not-provided-by-forecast-api"
       },
       {
         "model": "meteofrance_arome_france",
         "state": "available",
-        "receivedAt": "2026-12-26T14:56:18.025Z",
+        "receivedAt": "2026-12-26T20:10:32.158Z",
         "modelRunAt": null,
         "runIdentity": "not-provided-by-forecast-api"
       },
       {
         "model": "observations",
         "state": "available",
-        "receivedAt": "2026-12-26T14:56:18.933Z",
+        "receivedAt": "2026-12-26T20:10:33.871Z",
         "modelRunAt": null
       }
     ],
     "recentCaptures": [
-      {
-        "id": "2026-12-19-am",
-        "capturedAt": "2026-12-19T14:15:55.978Z",
-        "issueState": "eligible-issue",
-        "failureCount": 0
-      },
       {
         "id": "2026-12-19-pm",
         "capturedAt": "2026-12-19T18:36:42.667Z",
@@ -1153,6 +1147,12 @@
         "id": "2026-12-26-am",
         "capturedAt": "2026-12-26T14:56:18.948Z",
         "issueState": "eligible-issue",
+        "failureCount": 0
+      },
+      {
+        "id": "2026-12-26-pm",
+        "capturedAt": "2026-12-26T20:10:34.008Z",
+        "issueState": "outside-current-policy",
         "failureCount": 0
       }
     ],
