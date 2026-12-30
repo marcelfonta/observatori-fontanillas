@@ -3,14 +3,17 @@ import {readFile,mkdtemp,rm,access} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {sha256} from '../scripts/fonta/io.mjs';
-import {collectRegionalSources,regionalStep,runRegionalCollection} from '../scripts/fonta/collect-xema-daily.mjs';
+import {collectRegionalSources,readXemaStationCatalog,regionalStep,runRegionalCollection} from '../scripts/fonta/collect-xema-daily.mjs';
 import {readRegionalCaptures,uploadRegionalEvidence} from '../scripts/fonta/regional-archive.mjs';
 import {XEMA_DAILY_MODELS,XEMA_DAILY_STATIONS,XEMA_DAILY_STATION_CAPABILITIES,evaluateRegionalDaily,normalizeRegionalForecast,normalizeXemaDaily,normalizeXemaStations,publicRegionalStatus,regionalCapture,regionalForecastRequest,xemaDailyRequest,xemaStationMetadataRequest} from '../src/core/fonta-xema-daily.js';
 import {regionalStatusFromReceipt} from '../scripts/fonta/publish-regional-status.mjs';
 
-const metadata=XEMA_DAILY_STATIONS.map((code,index)=>({codi_estacio:code,nom_estacio:'Estació '+code,nom_estat_ema:'Operativa',latitud:String(41.6+index/100),longitud:String(2.4+index/100),altitud:String(100+index*200)}));
+const metadata=XEMA_DAILY_STATIONS.map((code,index)=>({codi_estacio:code,nom_estacio:'Estació '+code,nom_estat_ema:'Operativa',latitud:String(41.6+index/100),longitud:String(2.4+index/100),altitud:String(code==='XK'?1666:100+index*200)}));
 const stations=normalizeXemaStations(metadata);
 assert.deepEqual(stations.map(s=>s.code),XEMA_DAILY_STATIONS);
+const scaledMetadata=metadata.map(row=>({...row,altitud:String(Number(row.altitud)*10)}));
+assert.deepEqual(normalizeXemaStations(scaledMetadata),stations,'The tenfold source scale preserves station elevations in metres');
+assert.throws(()=>normalizeXemaStations(scaledMetadata.map(row=>row.codi_estacio==='XK'?{...row,altitud:'9000'}:row)),/Escala altimètrica XEMA invàlida/);
 assert.equal(new URL(xemaStationMetadataRequest()).searchParams.get('$limit'),'7');
 assert.equal(new URL(xemaDailyRequest('2026-09-10','2026-09-20')).searchParams.get('$limit'),'501');
 assert.throws(()=>xemaDailyRequest('2026-09-20','2026-09-20'));
@@ -80,6 +83,14 @@ await assert.rejects(()=>regionalStep('lectura R2',()=>{throw new Error('secret=
 await assert.rejects(()=>collectRegionalSources({fetcher:async()=>{throw new TypeError('fetch failed https://private.example/token');}}),error=>
   error.message==='Pas estacions XEMA: connexió'&&!error.message.includes('private.example'));
 await assert.rejects(()=>collectRegionalSources({fetcher:async()=>new Response('',{status:503})}),/Pas estacions XEMA: HTTP 503/);
+let catalogReads=0;
+const recovered=await readXemaStationCatalog({fetcher:async()=>new Response(JSON.stringify(++catalogReads===1?metadata.slice(1):metadata)),wait:async()=>{}});
+assert.equal(catalogReads,2,'A partial XEMA catalog is fetched again before any forecast or archive write');
+assert.deepEqual(recovered.catalog.map(station=>station.code),XEMA_DAILY_STATIONS);
+catalogReads=0;
+await assert.rejects(()=>readXemaStationCatalog({fetcher:async()=>{catalogReads++;return new Response(JSON.stringify(metadata.slice(1)));},wait:async()=>{}}),
+  error=>error.message==='Pas catàleg XEMA: dades o integritat');
+assert.equal(catalogReads,3,'A persistently invalid catalog remains blocked after bounded retries');
 
 const temp=await mkdtemp(join(tmpdir(),'fonta-regional-parent-')),nested=join(temp,'missing-parent','receipt');
 try{

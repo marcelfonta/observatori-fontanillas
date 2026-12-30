@@ -22,10 +22,21 @@ export async function regionalStep(label,operation){
   catch(error){throw new Error(`Pas ${label}: ${failureKind(error)}`,{cause:error});}
 }
 
-export async function collectRegionalSources({now=new Date().toISOString(),fetcher=fetch}={}){
+export async function readXemaStationCatalog({fetcher=fetch,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+  let stations;
+  for(let attempt=0;attempt<3;attempt++){
+    stations=await regionalStep('estacions XEMA',()=>publicSource(xemaStationMetadataRequest(),{fetcher,maxBytes:256*1024,retries:1}));
+    try{return {stations,catalog:normalizeXemaStations(stations.raw)};}
+    catch(error){
+      if(attempt===2)throw new Error(`Pas catàleg XEMA: ${failureKind(error)}`,{cause:error});
+      await wait(1000*(attempt+1));
+    }
+  }
+}
+
+export async function collectRegionalSources({now=new Date().toISOString(),fetcher=fetch,wait}={}){
   const today=localDay(now),start=nextDay(today,-10);
-  const stations=await regionalStep('estacions XEMA',()=>publicSource(xemaStationMetadataRequest(),{fetcher,maxBytes:256*1024,retries:1}));
-  const catalog=await regionalStep('catàleg XEMA',()=>normalizeXemaStations(stations.raw));
+  const {stations,catalog}=await readXemaStationCatalog({fetcher,wait});
   const daily=await regionalStep('lectures diàries XEMA',()=>publicSource(xemaDailyRequest(start,today),{fetcher,maxBytes:1024*1024,retries:1}));
   const forecasts=[];
   for(const model of XEMA_DAILY_MODELS){
