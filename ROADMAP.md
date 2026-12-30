@@ -770,8 +770,8 @@ publicació automàtica requerirà autorització específica.
 - [ ] Observar les primeres captures Fonta i XEMA després dels reintents acotats del 18/11. Si Open-Meteo continua fallant, conservar l'error visible i investigar disponibilitat i horari de la font abans d'ampliar el pilot.
 - [ ] Avaluar AROME HD i AROME France sobre els mateixos dies prospectius abans
   de decidir una nova versió del model Fonta.
-- [ ] Activar el pilot regional XEMA només després d’una captura manual
-  verificada, un pla de validació temporal i una estació deixada fora.
+- **Pilot regional XEMA privat activat en mode d’ombra:** les captures del 25 al 28/12 van acabar correctament. El 29 i el 30/12 van fallar abans d'arxivar per l'escala altimètrica del catàleg públic. La normalització contrastada amb Puig Sesolles queda preparada per al següent cicle; falta verificar-ne el resultat real.
+- [ ] Completar el pla de validació temporal i la prova amb una estació deixada fora abans de donar cap ús operatiu als resultats regionals.
 - [ ] Aclarir amb Meteocat les condicions de reutilització XEMA abans de mostrar
   lectures per estació, redistribuir originals o publicar un producte derivat.
 - [ ] Comprovar ventilació, altura sobre el terreny i altitud de l’estació, i

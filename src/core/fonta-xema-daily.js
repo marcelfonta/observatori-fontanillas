@@ -52,10 +52,18 @@ export function regionalForecastRequest(model,stations){
 
 export function normalizeXemaStations(rows){
   if(!Array.isArray(rows)||rows.length>=7)throw new Error('Metadades XEMA truncades');
+  // The public catalogue has returned both metres and values scaled by ten.
+  // Puig Sesolles (XK) is independently listed by Meteocat at 1,666 m;
+  // use that anchor to choose one scale for the entire response, or reject it.
+  const reference=rows.filter(row=>row.codi_estacio==='XK'&&row.nom_estat_ema==='Operativa');
+  if(reference.length!==1)throw new Error('Estació XEMA absent o ambigua: XK');
+  const rawReference=number(reference[0].altitud);
+  const elevationScale=Math.abs(rawReference-1666)<=20?1:Math.abs(rawReference/10-1666)<=20?10:null;
+  if(elevationScale===null)throw new Error('Escala altimètrica XEMA invàlida');
   return XEMA_DAILY_STATIONS.map(code=>{
     const matches=rows.filter(row=>row.codi_estacio===code&&row.nom_estat_ema==='Operativa');
     if(matches.length!==1)throw new Error('Estació XEMA absent o ambigua: '+code);
-    const row=matches[0],latitude=number(row.latitud),longitude=number(row.longitud),elevation=number(row.altitud);
+    const row=matches[0],latitude=number(row.latitud),longitude=number(row.longitud),elevation=number(row.altitud)/elevationScale;
     if(!Number.isFinite(latitude)||latitude<40||latitude>43||!Number.isFinite(longitude)||longitude<0||longitude>4||!Number.isFinite(elevation)||elevation<0||elevation>3000)throw new Error('Coordenades XEMA invàlides: '+code);
     return {code,name:row.nom_estacio,latitude,longitude,elevation,operational:true};
   });

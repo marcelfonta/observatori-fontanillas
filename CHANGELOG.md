@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 — Catàleg XEMA del pilot regional
+
+- El catàleg públic XEMA ha retornat les altituds multiplicades per deu (per exemple, Puig Sesolles `16660` en lloc de 1.666 m). El pilot detecta l'escala amb aquesta estació contrastada amb Meteocat i normalitza les sis altituds juntes; si l'escala no és verificable, no arxiva la captura. Les latituds i longituds continuen validades.
+- Si la resposta del catàleg arriba incompleta o invàlida, el pilot la torna a consultar dues vegades abans de fallar. No es recuperen retrospectivament els dies perduts com si fossin previsions prospectives.
+
 ## 2026-12-24 — Informació oficial d’allaus a Medi ambient
 
 - «Territori i clima» incorpora la pestanya «Allaus · Pirineu» amb accés directe al BPA vigent, l’escala europea de perill i el Geoíndex Allaus de l’ICGC.
